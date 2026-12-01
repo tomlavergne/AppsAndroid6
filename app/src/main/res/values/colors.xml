@@ -18,7 +18,7 @@
     <color name="secondary_container">#FFDBD0</color>
     <color name="on_secondary_container">#2C160F</color>
     <color name="error">#BA1A1A</color>
-    <color name="ic_launcher_background">#16171B</color>
+    <color name="ic_launcher_background">#000000</color>
     <!-- Couleurs d'accent (Réglages › Couleur d'accent) -->
     <color name="accent_white_p">#1B1B1F</color>
     <color name="accent_white_op">#FFFFFF</color>
