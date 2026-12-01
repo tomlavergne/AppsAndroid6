@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg"
+    android:clickable="true"
+    android:focusable="true"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:gravity="center_vertical"
+        android:paddingStart="4dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/back"
+            style="@style/M.IconButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="Retour"
+            app:icon="@drawable/ic_back" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Réglages"
+            android:textAppearance="?attr/textAppearanceTitleLarge"
+            android:textColor="@color/on_bg"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="24dp">
+
+            <TextView style="@style/M.SettingsHeader" android:text="Apparence" />
+
+            <LinearLayout
+                android:id="@+id/theme"
+                style="@style/M.SettingsRow">
+
+                <TextView style="@style/M.SettingsTitle" android:text="Thème" />
+
+                <TextView
+                    android:id="@+id/themeValue"
+                    style="@style/M.SettingsSummary" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/accent"
+                style="@style/M.SettingsRow">
+
+                <TextView style="@style/M.SettingsTitle" android:text="Couleur d'accent" />
+
+                <TextView
+                    android:id="@+id/accentValue"
+                    style="@style/M.SettingsSummary" />
+            </LinearLayout>
+
+            <TextView style="@style/M.SettingsHeader" android:text="Lecture" />
+
+            <LinearLayout style="@style/M.SettingsRow" android:background="@null">
+
+                <TextView style="@style/M.SettingsTitle" android:text="Fondu enchaîné" />
+
+                <TextView
+                    android:id="@+id/crossfadeValue"
+                    style="@style/M.SettingsSummary" />
+
+                <com.google.android.material.slider.Slider
+                    android:id="@+id/crossfade"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:stepSize="1"
+                    android:valueFrom="0"
+                    android:valueTo="12"
+                    app:labelBehavior="gone"
+                    app:tickVisible="false" />
+            </LinearLayout>
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/normalize"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingStart="20dp"
+                android:paddingTop="8dp"
+                android:paddingEnd="20dp"
+                android:text="Normaliser le volume"
+                android:textAppearance="@style/M.Primary" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingStart="20dp"
+                android:paddingEnd="72dp"
+                android:paddingBottom="8dp"
+                android:text="Utilise les tags ReplayGain des fichiers (à calculer sur PC avec MP3Gain ou foobar2000). Les titres sans tag gardent leur volume."
+                android:textAppearance="@style/M.Secondary" />
+
+            <TextView style="@style/M.SettingsHeader" android:text="Bibliothèque" />
+
+            <LinearLayout
+                android:id="@+id/rescan"
+                style="@style/M.SettingsRow">
+
+                <TextView style="@style/M.SettingsTitle" android:text="Actualiser la bibliothèque" />
+
+                <TextView
+                    android:id="@+id/libraryCount"
+                    style="@style/M.SettingsSummary" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/clearHistory"
+                style="@style/M.SettingsRow">
+
+                <TextView style="@style/M.SettingsTitle" android:text="Effacer l'historique d'écoute" />
+
+                <TextView
+                    style="@style/M.SettingsSummary"
+                    android:text="Vide « Récemment écoutés »" />
+            </LinearLayout>
+
+            <TextView style="@style/M.SettingsHeader" android:text="Sauvegarde" />
+
+            <LinearLayout
+                android:id="@+id/exportBackup"
+                style="@style/M.SettingsRow">
+
+                <TextView style="@style/M.SettingsTitle" android:text="Exporter playlists et likés" />
+
+                <TextView
+                    style="@style/M.SettingsSummary"
+                    android:text="Dans un fichier, par exemple sur la carte SD" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/importBackup"
+                style="@style/M.SettingsRow">
+
+                <TextView style="@style/M.SettingsTitle" android:text="Importer une sauvegarde" />
+
+                <TextView
+                    style="@style/M.SettingsSummary"
+                    android:text="Fonctionne aussi d'un téléphone à l'autre" />
+            </LinearLayout>
+
+            <TextView style="@style/M.SettingsHeader" android:text="Modification des fichiers" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingStart="20dp"
+                android:paddingEnd="20dp"
+                android:paddingBottom="4dp"
+                android:text="Pour écrire les infos et pochettes dans les MP3 de la carte SD, Android demande d'autoriser le dossier une fois. Choisis de préférence la racine de la carte."
+                android:textAppearance="@style/M.Secondary" />
+
+            <LinearLayout
+                android:id="@+id/grants"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/addGrant"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="20dp"
+                android:layout_marginTop="4dp"
+                android:text="Autoriser un dossier"
+                app:icon="@drawable/ic_folder" />
+
+            <TextView style="@style/M.SettingsHeader" android:text="À propos" />
+
+            <TextView
+                android:id="@+id/version"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingStart="20dp"
+                android:paddingEnd="20dp"
+                android:textAppearance="@style/M.Secondary" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

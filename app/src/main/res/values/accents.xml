@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Surcouches appliquées au thème selon la couleur d'accent choisie -->
+<resources>
+    <style name="Accent" />
+
+    <style name="Accent.White" parent="">
+        <item name="colorPrimary">@color/accent_white_p</item>
+        <item name="colorOnPrimary">@color/accent_white_op</item>
+        <item name="colorPrimaryContainer">@color/accent_white_pc</item>
+        <item name="colorOnPrimaryContainer">@color/accent_white_opc</item>
+        <item name="colorSecondaryContainer">@color/accent_white_pc</item>
+        <item name="colorOnSecondaryContainer">@color/accent_white_opc</item>
+    </style>
+
+    <style name="Accent.Coral" parent="">
+        <item name="colorPrimary">@color/accent_coral_p</item>
+        <item name="colorOnPrimary">@color/accent_coral_op</item>
+        <item name="colorPrimaryContainer">@color/accent_coral_pc</item>
+        <item name="colorOnPrimaryContainer">@color/accent_coral_opc</item>
+        <item name="colorSecondaryContainer">@color/accent_coral_pc</item>
+        <item name="colorOnSecondaryContainer">@color/accent_coral_opc</item>
+    </style>
+
+    <style name="Accent.Blue" parent="">
+        <item name="colorPrimary">@color/accent_blue_p</item>
+        <item name="colorOnPrimary">@color/accent_blue_op</item>
+        <item name="colorPrimaryContainer">@color/accent_blue_pc</item>
+        <item name="colorOnPrimaryContainer">@color/accent_blue_opc</item>
+        <item name="colorSecondaryContainer">@color/accent_blue_pc</item>
+        <item name="colorOnSecondaryContainer">@color/accent_blue_opc</item>
+    </style>
+
+    <style name="Accent.Green" parent="">
+        <item name="colorPrimary">@color/accent_green_p</item>
+        <item name="colorOnPrimary">@color/accent_green_op</item>
+        <item name="colorPrimaryContainer">@color/accent_green_pc</item>
+        <item name="colorOnPrimaryContainer">@color/accent_green_opc</item>
+        <item name="colorSecondaryContainer">@color/accent_green_pc</item>
+        <item name="colorOnSecondaryContainer">@color/accent_green_opc</item>
+    </style>
+
+    <style name="Accent.Purple" parent="">
+        <item name="colorPrimary">@color/accent_purple_p</item>
+        <item name="colorOnPrimary">@color/accent_purple_op</item>
+        <item name="colorPrimaryContainer">@color/accent_purple_pc</item>
+        <item name="colorOnPrimaryContainer">@color/accent_purple_opc</item>
+        <item name="colorSecondaryContainer">@color/accent_purple_pc</item>
+        <item name="colorOnSecondaryContainer">@color/accent_purple_opc</item>
+    </style>
+
+    <style name="Accent.Yellow" parent="">
+        <item name="colorPrimary">@color/accent_yellow_p</item>
+        <item name="colorOnPrimary">@color/accent_yellow_op</item>
+        <item name="colorPrimaryContainer">@color/accent_yellow_pc</item>
+        <item name="colorOnPrimaryContainer">@color/accent_yellow_opc</item>
+        <item name="colorSecondaryContainer">@color/accent_yellow_pc</item>
+        <item name="colorOnSecondaryContainer">@color/accent_yellow_opc</item>
+    </style>
+
+    <style name="Accent.Pink" parent="">
+        <item name="colorPrimary">@color/accent_pink_p</item>
+        <item name="colorOnPrimary">@color/accent_pink_op</item>
+        <item name="colorPrimaryContainer">@color/accent_pink_pc</item>
+        <item name="colorOnPrimaryContainer">@color/accent_pink_opc</item>
+        <item name="colorSecondaryContainer">@color/accent_pink_pc</item>
+        <item name="colorOnSecondaryContainer">@color/accent_pink_opc</item>
+    </style>
+
+    <style name="Accent.Cyan" parent="">
+        <item name="colorPrimary">@color/accent_cyan_p</item>
+        <item name="colorOnPrimary">@color/accent_cyan_op</item>
+        <item name="colorPrimaryContainer">@color/accent_cyan_pc</item>
+        <item name="colorOnPrimaryContainer">@color/accent_cyan_opc</item>
+        <item name="colorSecondaryContainer">@color/accent_cyan_pc</item>
+        <item name="colorOnSecondaryContainer">@color/accent_cyan_opc</item>
+    </style>
+</resources>
