@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#10141A</color>
+    <color name="surface">#1A1F27</color>
+    <color name="surface_high">#242B35</color>
+    <color name="outline">#3A4350</color>
+    <color name="outline_variant">#2A313B</color>
+    <color name="on_bg">#F2F5F8</color>
+    <color name="on_surface_variant">#B8C2CE</color>
+    <color name="muted">#8794A3</color>
+    <color name="primary">#4FD8EB</color>
+    <color name="on_primary">#00363D</color>
+    <color name="primary_container">#004F58</color>
+    <color name="on_primary_container">#97F0FF</color>
+    <color name="warn">#FFB74D</color>
+    <color name="warn_container">#3D2A0A</color>
+    <color name="danger">#FF6B6B</color>
+    <color name="good">#7CD992</color>
+    <color name="sun">#FFD54F</color>
+    <color name="cloud">#B8C2CE</color>
+    <color name="rain">#64B5F6</color>
+    <!-- Éléments jusque-là codés en dur -->
+    <color name="row_alt">#0FFFFFFF</color>
+    <color name="pill_empty">#22FFFFFF</color>
+    <color name="map_panel">#F2141920</color>
+    <color name="map_chip_bg">#F010141A</color>
+    <color name="legend_bg">#D91A1F27</color>
+    <color name="scale_minor">#56606D</color>
+    <color name="scale_major">#B8C2CE</color>
+    <color name="scale_day">#E6EBF0</color>
+    <color name="map_coast">#9AA7B5</color>
+        <color name="sys_nav">#1A1F27</color>
+    <color name="secondary">#B1CBD0</color>
+    <color name="on_secondary">#1C3438</color>
+    <color name="secondary_container">#2B3A40</color>
+    <color name="on_secondary_container">#CDE7EC</color>
+    <color name="error">#FFB4AB</color>
+</resources>
