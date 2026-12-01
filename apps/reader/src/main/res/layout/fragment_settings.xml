@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:gravity="center_vertical"
+        android:paddingStart="20dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Réglages"
+            android:textAppearance="?attr/textAppearanceTitleLarge"
+            android:textColor="@color/on_bg"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="24dp">
+
+            <TextView style="@style/L.SettingsHeader" android:text="Apparence" />
+
+            <LinearLayout
+                android:id="@+id/theme"
+                style="@style/L.SettingsRow">
+
+                <TextView style="@style/L.SettingsTitle" android:text="Thème" />
+
+                <TextView
+                    android:id="@+id/themeValue"
+                    style="@style/L.SettingsSummary" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/accent"
+                style="@style/L.SettingsRow">
+
+                <TextView style="@style/L.SettingsTitle" android:text="Couleur d'accent" />
+
+                <TextView
+                    android:id="@+id/accentValue"
+                    style="@style/L.SettingsSummary" />
+            </LinearLayout>
+
+            <TextView style="@style/L.SettingsHeader" android:text="Dossiers de livres" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingStart="20dp"
+                android:paddingEnd="20dp"
+                android:paddingBottom="4dp"
+                android:text="Les EPUB de ces dossiers et de leurs sous-dossiers apparaissent dans la bibliothèque. Pour la carte SD : si elle n'apparaît pas dans le sélecteur, ouvre son menu ⋮ et active « Afficher la carte SD »."
+                android:textAppearance="@style/L.Secondary" />
+
+            <LinearLayout
+                android:id="@+id/folders"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/addFolder"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="20dp"
+                android:layout_marginTop="4dp"
+                android:text="Ajouter un dossier"
+                app:icon="@drawable/ic_folder" />
+
+            <LinearLayout
+                android:id="@+id/rescan"
+                style="@style/L.SettingsRow"
+                android:layout_marginTop="8dp">
+
+                <TextView style="@style/L.SettingsTitle" android:text="Actualiser la bibliothèque" />
+
+                <TextView
+                    android:id="@+id/libraryCount"
+                    style="@style/L.SettingsSummary" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/hidden"
+                style="@style/L.SettingsRow">
+
+                <TextView style="@style/L.SettingsTitle" android:text="Livres retirés de la liste" />
+
+                <TextView
+                    android:id="@+id/hiddenValue"
+                    style="@style/L.SettingsSummary" />
+            </LinearLayout>
+
+            <TextView style="@style/L.SettingsHeader" android:text="Lecture" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/screenOn"
+                style="@style/L.Switch"
+                android:text="Garder l'écran allumé pendant la lecture" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/volumeKeys"
+                style="@style/L.Switch"
+                android:text="Tourner les pages avec les touches de volume" />
+
+            <LinearLayout
+                android:id="@+id/learnKey"
+                style="@style/L.SettingsRow">
+
+                <TextView style="@style/L.SettingsTitle" android:text="Touche pour tourner les pages" />
+
+                <TextView
+                    android:id="@+id/keysValue"
+                    style="@style/L.SettingsSummary" />
+            </LinearLayout>
+
+            <TextView style="@style/L.SettingsHeader" android:text="Sauvegarde" />
+
+            <LinearLayout
+                android:id="@+id/exportBackup"
+                style="@style/L.SettingsRow">
+
+                <TextView style="@style/L.SettingsTitle" android:text="Exporter positions, marque-pages et notes" />
+
+                <TextView
+                    style="@style/L.SettingsSummary"
+                    android:text="Dans un fichier, par exemple sur la carte SD" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/importBackup"
+                style="@style/L.SettingsRow">
+
+                <TextView style="@style/L.SettingsTitle" android:text="Importer une sauvegarde" />
+
+                <TextView
+                    style="@style/L.SettingsSummary"
+                    android:text="Fonctionne aussi d'un téléphone à l'autre" />
+            </LinearLayout>
+
+            <TextView style="@style/L.SettingsHeader" android:text="À propos" />
+
+            <TextView
+                android:id="@+id/version"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingStart="20dp"
+                android:paddingEnd="20dp"
+                android:textAppearance="@style/L.Secondary" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

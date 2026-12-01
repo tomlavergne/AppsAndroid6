@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- L'app garde la palette par défaut du thème partagé (core/ui) ; seulement les couleurs propres. -->
+<resources>
+    <color name="ic_launcher_background">#000000</color>
+    <!-- Surlignages (voir reader/Highlights.kt), mode clair -->
+    <color name="hl_yellow">#FFD54F</color>
+    <color name="hl_green">#81C784</color>
+    <color name="hl_blue">#64B5F6</color>
+    <color name="hl_pink">#F48FB1</color>
+</resources>
