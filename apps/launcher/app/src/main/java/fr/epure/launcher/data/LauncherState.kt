@@ -1,0 +1,350 @@
+package fr.epure.launcher.data
+
+/** Un emplacement où se trouve une app : une case de l'accueil, du dock, ou un dossier. */
+sealed interface Slot {
+    data class Home(val cell: Int) : Slot
+    data class Dock(val index: Int) : Slot
+    data class Folder(val id: String) : Slot
+}
+
+/** Un dossier de l'accueil : un nom et des apps, dans l'ordre. */
+class Folder(var name: String, val apps: MutableList<String>)
+
+/**
+ * Ce que l'utilisateur a choisi : position des apps et des dossiers sur l'accueil (case par case),
+ * dock, contenu des dossiers, renommages, apps masquées. Une app est désignée par sa clé, le nom
+ * de composant aplati « paquet/classe » ; une case qui contient un dossier vaut « folder:<id> ».
+ * Une app n'occupe qu'un seul emplacement à la fois (case, dock ou dossier).
+ * Pur Kotlin, sans Android, pour être testé directement.
+ */
+class LauncherState {
+    /** Case de l'accueil (rangée × colonnes + colonne) → clé d'app ou référence de dossier. */
+    val home: MutableMap<Int, String> = mutableMapOf()
+    val dock: Array<String?> = arrayOfNulls(DOCK_SIZE)
+    val folders: MutableMap<String, Folder> = mutableMapOf()
+    val renames: MutableMap<String, String> = mutableMapOf()
+    val hidden: MutableSet<String> = mutableSetOf()
+    var columns: Int = 4
+        private set
+    /** Couleur de fond unie (ARGB opaque), ou null pour afficher le fond d'écran Android. */
+    var backgroundColor: Int? = null
+    /** Mode gants : icônes de 60 dp au lieu de 48 dp, cases plus hautes. */
+    var largeIcons: Boolean = false
+    /** Noms sous les icônes de l'accueil (le tiroir et les dossiers les gardent toujours). */
+    var showLabels: Boolean = true
+    /** Faux tant que le dock n'a pas été pré-rempli au premier lancement. */
+    var initialized: Boolean = false
+
+    // --- Emplacements ---
+
+    fun isOnHome(key: String) = key in home.values
+
+    /** App ou référence de dossier dans une case ou un emplacement du dock. */
+    operator fun get(slot: Slot): String? = when (slot) {
+        is Slot.Home -> home[slot.cell]
+        is Slot.Dock -> dock[slot.index]
+        is Slot.Folder -> null
+    }
+
+    private operator fun set(slot: Slot, value: String?) {
+        when (slot) {
+            is Slot.Home -> if (value == null) home.remove(slot.cell) else home[slot.cell] = value
+            is Slot.Dock -> dock[slot.index] = value
+            is Slot.Folder -> error("un dossier n'est pas une case")
+        }
+    }
+
+    /** Où se trouve l'app, ou null si elle n'est que dans le tiroir. */
+    fun locate(key: String): Slot? =
+        home.entries.firstOrNull { it.value == key }?.let { Slot.Home(it.key) }
+            ?: dock.indexOf(key).takeIf { it >= 0 }?.let { Slot.Dock(it) }
+            ?: folders.entries.firstOrNull { key in it.value.apps }?.let { Slot.Folder(it.key) }
+
+    /** Case du dossier sur l'accueil. */
+    fun cellOfFolder(id: String): Int? = home.entries.firstOrNull { it.value == folderRef(id) }?.key
+
+    fun firstFreeCell(capacity: Int, except: Int = -1): Int? =
+        (0 until capacity).firstOrNull { it != except && it !in home }
+
+    /**
+     * Pose l'app sur [target].
+     * - Case d'accueil contenant un dossier, ou [Slot.Folder] : l'app rejoint le dossier.
+     * - App déjà sur une case ou dans le dock : l'occupant de la cible prend sa place (échange).
+     * - App venant du tiroir ou d'un dossier : l'occupant d'une case glisse vers la première case
+     *   libre ; celui d'un emplacement du dock retourne au tiroir.
+     * Renvoie faux, sans rien changer, si la cible est hors de la grille ou si l'accueil est plein.
+     */
+    fun place(key: String, target: Slot, capacity: Int): Boolean {
+        when (target) {
+            is Slot.Home -> if (target.cell !in 0 until capacity) return false
+            is Slot.Dock -> if (target.index !in 0 until DOCK_SIZE) return false
+            is Slot.Folder -> return addToFolder(key, target.id)
+        }
+        folderIdOf(this[target])?.let { return addToFolder(key, it) }
+
+        val from = locate(key)
+        if (from == target) return true
+        val occupant = this[target]
+        when (from) {
+            is Slot.Home, is Slot.Dock -> this[from] = occupant
+            else -> if (occupant != null && target is Slot.Home) {
+                val free = firstFreeCell(capacity, except = target.cell) ?: return false
+                home[free] = occupant
+            }
+        }
+        if (from is Slot.Folder) folders[from.id]?.apps?.remove(key)
+        this[target] = key
+        if (from is Slot.Folder) cleanupFolder(from.id)
+        return true
+    }
+
+    private fun addToFolder(key: String, id: String): Boolean {
+        val folder = folders[id] ?: return false
+        val from = locate(key)
+        if (from == Slot.Folder(id)) return true
+        detach(key, from)
+        folder.apps.add(key)
+        if (from is Slot.Folder) cleanupFolder(from.id)
+        return true
+    }
+
+    /**
+     * App lâchée au centre de la case [cell] : si la case contient une autre app, les deux forment un
+     * nouveau dossier ; si elle contient un dossier, l'app le rejoint ; si elle est vide, l'app s'y pose.
+     */
+    fun combine(key: String, cell: Int, capacity: Int, name: String = DEFAULT_FOLDER_NAME): Boolean {
+        val occupant = home[cell] ?: return place(key, Slot.Home(cell), capacity)
+        if (occupant == key) return true
+        folderIdOf(occupant)?.let { return addToFolder(key, it) }
+        val from = locate(key)
+        detach(key, from)
+        val id = newFolderId()
+        folders[id] = Folder(name, mutableListOf(occupant, key))
+        home[cell] = folderRef(id)
+        if (from is Slot.Folder) cleanupFolder(from.id)
+        return true
+    }
+
+    /** Déplace un dossier sur une case de l'accueil ; l'occupant de la case prend sa place. */
+    fun moveFolder(id: String, cell: Int, capacity: Int): Boolean {
+        if (cell !in 0 until capacity) return false
+        val from = cellOfFolder(id) ?: return false
+        if (from == cell) return true
+        val occupant = home[cell]
+        if (occupant == null) home.remove(from) else home[from] = occupant
+        home[cell] = folderRef(id)
+        return true
+    }
+
+    fun renameFolder(id: String, name: String?) {
+        val clean = name?.replace(Regex("[\\t\\n\\r]"), " ")?.trim()
+        folders[id]?.name = if (clean.isNullOrEmpty()) DEFAULT_FOLDER_NAME else clean
+    }
+
+    /** Supprime le dossier ; ses apps retournent au tiroir. */
+    fun removeFolder(id: String) {
+        cellOfFolder(id)?.let { home.remove(it) }
+        folders.remove(id)
+    }
+
+    /** Défait le dossier : ses apps reprennent sa case puis les premières cases libres (le reste va au tiroir). */
+    fun dissolveFolder(id: String, capacity: Int) {
+        val folder = folders[id] ?: return
+        val cell = cellOfFolder(id)
+        removeFolder(id)
+        val apps = folder.apps.toList()
+        var rest = apps
+        if (cell != null && apps.isNotEmpty()) {
+            home[cell] = apps[0]
+            rest = apps.drop(1)
+        }
+        for (key in rest) home[firstFreeCell(capacity) ?: break] = key
+    }
+
+    /** Un dossier réduit à une app redevient cette app ; vide, il disparaît. */
+    private fun cleanupFolder(id: String) {
+        val folder = folders[id] ?: return
+        if (folder.apps.size >= 2) return
+        val cell = cellOfFolder(id)
+        folders.remove(id)
+        if (cell == null) return
+        val last = folder.apps.firstOrNull()
+        if (last == null) home.remove(cell) else home[cell] = last
+    }
+
+    private fun detach(key: String, from: Slot?) {
+        when (from) {
+            is Slot.Home -> home.remove(from.cell)
+            is Slot.Dock -> dock[from.index] = null
+            is Slot.Folder -> folders[from.id]?.apps?.remove(key)
+            null -> Unit
+        }
+    }
+
+    private fun newFolderId(): String {
+        var n = folders.keys.mapNotNull { it.toIntOrNull() }.maxOrNull()?.plus(1) ?: 1
+        while (n.toString() in folders) n++
+        return n.toString()
+    }
+
+    /** Ajoute l'app à la première case libre de l'accueil (elle quitte le dock ou son dossier). */
+    fun addToHome(key: String, capacity: Int): Boolean {
+        if (isOnHome(key)) return true
+        val free = firstFreeCell(capacity) ?: return false
+        return place(key, Slot.Home(free), capacity)
+    }
+
+    fun removeFromDock(key: String) {
+        for (i in dock.indices) if (dock[i] == key) dock[i] = null
+    }
+
+    /** Retire l'app de l'accueil, du dock ou de son dossier (elle reste dans le tiroir). */
+    fun remove(key: String) {
+        val from = locate(key)
+        detach(key, from)
+        if (from is Slot.Folder) cleanupFolder(from.id)
+    }
+
+    fun dockSlotOf(key: String): Int = dock.indexOf(key)
+
+    /** Change le nombre de colonnes en gardant chaque élément sur sa rangée et sa colonne quand c'est possible. */
+    fun changeColumns(newColumns: Int) {
+        val old = columns
+        if (newColumns == old) return
+        val entries = home.toSortedMap()
+        home.clear()
+        val overflow = mutableListOf<String>()
+        for ((cell, value) in entries) {
+            val row = cell / old
+            val col = cell % old
+            if (col < newColumns) home[row * newColumns + col] = value else overflow += value
+        }
+        columns = newColumns
+        var next = 0
+        for (value in overflow) {
+            while (next in home) next++
+            home[next] = value
+        }
+    }
+
+    fun restoreColumns(value: Int) {
+        columns = value
+    }
+
+    /**
+     * Ramène dans la grille ce qui est posé au-delà de sa dernière case (écran plus petit, moins de
+     * colonnes). Renvoie vrai si quelque chose a bougé. Ce qui ne rentre pas reste mémorisé, invisible.
+     */
+    fun fitToCapacity(capacity: Int): Boolean {
+        var changed = false
+        for ((cell, value) in home.filterKeys { it >= capacity }.toSortedMap()) {
+            val free = firstFreeCell(capacity) ?: break
+            home.remove(cell)
+            home[free] = value
+            changed = true
+        }
+        return changed
+    }
+
+    // --- Noms et apps masquées ---
+
+    /** Un nom vide (ou égal au nom d'origine) efface le renommage. */
+    fun rename(key: String, label: String?, original: String? = null) {
+        val clean = label?.replace(Regex("[\\t\\n\\r]"), " ")?.trim()
+        if (clean.isNullOrEmpty() || clean == original) renames.remove(key) else renames[key] = clean
+    }
+
+    fun labelFor(key: String, original: String): String = renames[key] ?: original
+
+    fun hide(key: String) {
+        hidden.add(key)
+    }
+
+    fun unhide(key: String) {
+        hidden.remove(key)
+    }
+
+    /** Oublie tout ce qui concerne un paquet désinstallé. */
+    fun forgetPackage(pkg: String) {
+        fun owned(key: String?) = key != null && key.substringBefore('/') == pkg
+        home.entries.removeAll { owned(it.value) }
+        for (i in dock.indices) if (owned(dock[i])) dock[i] = null
+        for (id in folders.keys.toList()) {
+            if (folders[id]!!.apps.removeAll { owned(it) }) cleanupFolder(id)
+        }
+        renames.keys.removeAll { owned(it) }
+        hidden.removeAll { owned(it) }
+    }
+
+    // --- Sérialisation en chaînes simples (une ligne par entrée) ---
+
+    fun encodeHome(): String = home.toSortedMap().entries.joinToString("\n") { "${it.key}\t${it.value}" }
+    fun encodeDock(): String = dock.joinToString("\n") { it.orEmpty() }
+    fun encodeFolders(): String =
+        folders.entries.joinToString("\n") { (id, f) -> "$id\t${f.name}\t${f.apps.joinToString(",")}" }
+    fun encodeRenames(): String = renames.entries.joinToString("\n") { "${it.key}\t${it.value}" }
+    fun encodeHidden(): String = hidden.sorted().joinToString("\n")
+
+    /**
+     * [legacyFavorites] : ancienne liste ordonnée des favoris (avant la grille à cases),
+     * utilisée seulement si [home] est absent ; elle est posée case par case depuis le début.
+     */
+    fun decode(
+        home: String?,
+        dock: String?,
+        renames: String?,
+        hidden: String?,
+        legacyFavorites: String? = null,
+        folders: String? = null,
+    ) {
+        this.home.clear()
+        if (home != null) {
+            for ((cell, value) in pairs(home)) cell.toIntOrNull()?.takeIf { it >= 0 }?.let { this.home[it] = value }
+        } else {
+            lines(legacyFavorites).distinct().forEachIndexed { i, key -> this.home[i] = key }
+        }
+        val slots = dock?.split('\n').orEmpty()
+        for (i in this.dock.indices) this.dock[i] = slots.getOrNull(i)?.takeIf { it.isNotEmpty() && folderIdOf(it) == null }
+
+        this.folders.clear()
+        for (line in lines(folders)) {
+            val parts = line.split('\t')
+            if (parts.size != 3 || parts[0].isEmpty()) continue
+            this.folders[parts[0]] = Folder(parts[1].ifEmpty { DEFAULT_FOLDER_NAME }, parts[2].split(',').filter { it.isNotEmpty() }.toMutableList())
+        }
+
+        // Cohérence : une app à un seul endroit (dock, puis accueil, puis dossier) ; pas de dossier orphelin.
+        for (key in this.dock) if (key != null) this.home.entries.removeAll { it.value == key }
+        val placed = this.home.values.toSet() + this.dock.filterNotNull()
+        this.home.entries.removeAll { e -> folderIdOf(e.value)?.let { it !in this.folders } ?: false }
+        val referenced = this.home.values.mapNotNull { folderIdOf(it) }.toSet()
+        this.folders.keys.retainAll(referenced)
+        val seen = mutableSetOf<String>()
+        for (f in this.folders.values) f.apps.removeAll { it in placed || !seen.add(it) }
+        for (id in this.folders.keys.toList()) cleanupFolder(id)
+
+        this.renames.clear()
+        this.renames.putAll(pairs(renames))
+        this.hidden.clear()
+        this.hidden.addAll(lines(hidden))
+    }
+
+    private fun lines(s: String?) = s?.split('\n')?.filter { it.isNotEmpty() }.orEmpty()
+
+    private fun pairs(s: String?): List<Pair<String, String>> = lines(s).mapNotNull { line ->
+        val tab = line.indexOf('\t')
+        if (tab > 0 && tab < line.length - 1) line.substring(0, tab) to line.substring(tab + 1) else null
+    }
+
+    companion object {
+        const val DOCK_SIZE = 4
+        const val DEFAULT_FOLDER_NAME = "Dossier"
+        private const val FOLDER_PREFIX = "folder:"
+
+        fun folderRef(id: String) = FOLDER_PREFIX + id
+
+        /** Identifiant du dossier si la valeur d'une case en désigne un, sinon null. */
+        fun folderIdOf(value: String?): String? =
+            value?.takeIf { it.startsWith(FOLDER_PREFIX) }?.removePrefix(FOLDER_PREFIX)
+    }
+}

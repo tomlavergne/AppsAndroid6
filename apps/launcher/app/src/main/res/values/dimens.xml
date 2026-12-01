@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="icon_size">48dp</dimen>
+    <!-- Mode gants -->
+    <dimen name="icon_size_large">60dp</dimen>
+    <dimen name="side">24dp</dimen>
+</resources>
