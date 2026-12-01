@@ -1,0 +1,75 @@
+# AndroidSuite
+
+Apps Android à usage personnel, réunies dans un seul dépôt. Elles partagent la même stack :
+- Kotlin, vues XML avec viewBinding, Material 3 ;
+- Android 6 minimum (API 23) ;
+- textes en français uniquement ;
+- build release signé avec la clé debug, pour l'installer directement.
+
+| App | Dossier | Rôle |
+|---|---|---|
+| Épure | [apps/launcher](apps/launcher) | Launcher sombre et léger |
+| Previ | [apps/previ](apps/previ) | Météo marine (kite, wing, windsurf, surf) |
+| Musique | [apps/musicplayer](apps/musicplayer) | Lecteur MP3 hors-ligne |
+
+Chaque app a son propre README : fonctions, données, limites.
+
+## Organisation
+
+```
+AndroidSuite/
+├─ gradle/libs.versions.toml   versions communes (AGP, Kotlin, Material, Media3…)
+├─ build-logic/                plugins Gradle maison : configuration commune à toutes les apps
+├─ core/ui/                    thème partagé : clair/sombre, barres système, couleurs d'accent
+└─ apps/                       une app par dossier (un module Gradle chacune)
+```
+
+**Configuration commune** (`build-logic/convention/src/main/kotlin/Conventions.kt`). Le plugin `suite.android.application` applique :
+- compileSdk et targetSdk 36, minSdk 23, Java 17 ;
+- viewBinding et BuildConfig ;
+- en release : R8, réduction des ressources et signature avec la clé debug ;
+- ressources limitées au français.
+
+Le `build.gradle.kts` d'une app ne déclare donc plus que son identifiant, sa version, ses dépendances et ses particularités, par exemple les APK par processeur de Previ. Les modules partagés utilisent `suite.android.library`.
+
+**Thème partagé** (`core/ui`) :
+- `Theme.Suite` relie les couleurs Material 3 à une palette nommée (`@color/bg`, `@color/surface`, `@color/primary`…). Il règle aussi la barre de navigation : sombre avant Android 8.1, dont les boutons restent clairs, puis assortie à l'app.
+- Une app en hérite, puis redéfinit la palette dans ses propres `colors.xml` si elle veut ses couleurs. Previ le fait, MusicPlayer garde la palette par défaut.
+- `Theme` / `ThemeMode` : réglage Sombre / Clair / Système.
+- `Accent` : couleurs d'accent au choix. Elles s'appliquent par `theme.applyStyle(...)` avant `super.onCreate()`.
+
+Le Launcher a un thème à part (fond d'écran visible, barres transparentes) : il n'utilise que la configuration commune.
+
+## Compiler
+
+```sh
+export JAVA_HOME=/opt/homebrew/opt/openjdk@21
+./gradlew assembleRelease testDebugUnitTest lintDebug     # toutes les apps
+./gradlew :apps:musicplayer:assembleRelease               # une seule app
+adb install -r apps/musicplayer/build/outputs/apk/release/musicplayer-release.apk
+```
+
+`local.properties` (chemin du SDK Android) n'est pas versionné : le copier depuis un ancien projet ou le laisser à Android Studio.
+
+## Ajouter une app
+
+1. Créer `apps/monapp/` avec `build.gradle.kts` :
+   ```kotlin
+   plugins { alias(libs.plugins.suite.application) }
+   android {
+       namespace = "fr.monapp"
+       defaultConfig { applicationId = "fr.monapp"; versionCode = 1; versionName = "1.0" }
+   }
+   dependencies {
+       implementation(project(":core:ui"))   // thème partagé
+       implementation(libs.material)
+   }
+   ```
+2. Ajouter `include(":apps:monapp")` dans `settings.gradle.kts`.
+3. Dans le manifeste, utiliser un thème qui hérite de `Theme.Suite`.
+
+**Règle de partage :** du code ne passe dans un module `core/…` que lorsqu'au moins deux apps s'en servent. Avant, il reste dans l'app.
+
+## Historique
+
+Les trois apps viennent de dépôts séparés : Launcher, Previ et MusicPlayer sur GitHub. Elles ont été importées avec leur historique (`git subtree`). `git log --graph` montre la fusion de chacune.

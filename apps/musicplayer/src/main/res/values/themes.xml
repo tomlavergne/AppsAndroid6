@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Parent implicite des styles « M.* » -->
+    <style name="M" />
+
+    <!-- Thème commun de la suite (core/ui) + réglages propres à l'app ; palette dans colors.xml,
+         couleur d'accent appliquée par-dessus au démarrage (voir Accent) -->
+    <style name="Theme.Musique" parent="Theme.Suite">
+        <item name="bottomSheetDialogTheme">@style/ThemeOverlay.Musique.BottomSheet</item>
+    </style>
+
+    <style name="ThemeOverlay.Musique.BottomSheet" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/Widget.Musique.BottomSheet</item>
+    </style>
+
+    <style name="Widget.Musique.BottomSheet" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="backgroundTint">@color/surface</item>
+    </style>
+
+    <style name="M.Title" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="android:textColor">@color/on_bg</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="M.Section" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:textColor">@color/on_bg</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="M.Primary" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:textColor">@color/on_bg</item>
+    </style>
+
+    <style name="M.Secondary" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:textColor">@color/muted</item>
+    </style>
+
+    <style name="M.Label" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:textColor">@color/muted</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:letterSpacing">0.08</item>
+    </style>
+
+    <style name="M.IconButton" parent="Widget.Material3.Button.IconButton">
+        <item name="iconTint">@color/on_bg</item>
+        <item name="iconSize">24dp</item>
+        <!-- Icône centrée même quand le bouton s'étire (rangées à largeur partagée) -->
+        <item name="iconGravity">textStart</item>
+        <item name="iconPadding">0dp</item>
+    </style>
+
+    <style name="M.Art" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">6dp</item>
+    </style>
+
+    <style name="M.ArtLarge" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">12dp</item>
+    </style>
+
+    <style name="M.Round" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
+
+    <style name="M.SettingsHeader">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:paddingStart">20dp</item>
+        <item name="android:paddingEnd">20dp</item>
+        <item name="android:paddingTop">24dp</item>
+        <item name="android:paddingBottom">4dp</item>
+        <item name="android:textAppearance">?attr/textAppearanceLabelLarge</item>
+        <item name="android:textColor">?attr/colorPrimary</item>
+    </style>
+
+    <style name="M.SettingsRow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:paddingStart">20dp</item>
+        <item name="android:paddingEnd">20dp</item>
+        <item name="android:paddingTop">12dp</item>
+        <item name="android:paddingBottom">12dp</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+    </style>
+
+    <style name="M.SettingsTitle">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textAppearance">@style/M.Primary</item>
+    </style>
+
+    <style name="M.SettingsSummary">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textAppearance">@style/M.Secondary</item>
+    </style>
+</resources>

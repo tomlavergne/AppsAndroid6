@@ -1,0 +1,24 @@
+pluginManagement {
+    includeBuild("build-logic")
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+rootProject.name = "AndroidSuite"
+
+// Modules partagés
+include(":core:ui")
+
+// Apps
+include(":apps:launcher")
+include(":apps:previ")
+include(":apps:musicplayer")

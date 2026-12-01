@@ -4,11 +4,13 @@
 
 ## Compiler et installer
 
+Depuis la racine du dépôt AndroidSuite :
+
 ```sh
 export JAVA_HOME=/opt/homebrew/opt/openjdk@21
-./gradlew assembleRelease            # APK unique, ~1,7 Mo
-adb install -r app/build/outputs/apk/release/app-release.apk
-./gradlew testDebugUnitTest          # placement, échanges, dossiers, recherche, dock, colonnes, sérialisation
+./gradlew :apps:launcher:assembleRelease            # APK unique, ~1,7 Mo
+adb install -r apps/launcher/build/outputs/apk/release/launcher-release.apk
+./gradlew :apps:launcher:testDebugUnitTest          # placement, échanges, dossiers, recherche, dock, colonnes, sérialisation
 ```
 
 Le build release est signé avec la clé debug, ce qui permet de l'installer directement. Après l'installation, appuyer sur le bouton Accueil, choisir « Épure » puis « Toujours ».

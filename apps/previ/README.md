@@ -4,12 +4,14 @@ App Android native en Kotlin, avec des vues XML et les composants Material 3. El
 
 ## Compiler et installer
 
+Depuis la racine du dépôt AndroidSuite :
+
 ```sh
 export JAVA_HOME=/opt/homebrew/opt/openjdk@21
-./gradlew assembleRelease   # un APK par processeur (moteur MapLibre natif)
-adb install -r app/build/outputs/apk/release/app-armeabi-v7a-release.apk   # 32 bits, ex. Crosscall (~6,2 Mo)
-adb install -r app/build/outputs/apk/release/app-arm64-v8a-release.apk     # 64 bits, ex. Fairphone (~6,7 Mo)
-./gradlew testDebugUnitTest          # marée, orientation vent/plage, alertes, parsing de la grille
+./gradlew :apps:previ:assembleRelease   # un APK par processeur (moteur MapLibre natif)
+adb install -r apps/previ/build/outputs/apk/release/previ-armeabi-v7a-release.apk   # 32 bits, ex. Crosscall (~6,2 Mo)
+adb install -r apps/previ/build/outputs/apk/release/previ-arm64-v8a-release.apk     # 64 bits, ex. Fairphone (~6,7 Mo)
+./gradlew :apps:previ:testDebugUnitTest          # marée, orientation vent/plage, alertes, parsing de la grille
 ```
 
 Le build release est signé avec la clé debug, ce qui permet de l'installer directement.

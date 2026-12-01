@@ -4,11 +4,13 @@ App Android native en Kotlin, avec des vues XML et les composants Material 3. El
 
 ## Compiler et installer
 
+Depuis la racine du dépôt AndroidSuite :
+
 ```sh
 export JAVA_HOME=/opt/homebrew/opt/openjdk@21
-./gradlew assembleRelease            # un seul APK (~3 Mo), sans code natif
-adb install -r app/build/outputs/apk/release/app-release.apk
-./gradlew testDebugUnitTest          # tags ID3, chemins SAF, ordre aléatoire, noms de fichiers
+./gradlew :apps:musicplayer:assembleRelease            # un seul APK (~3 Mo), sans code natif
+adb install -r apps/musicplayer/build/outputs/apk/release/musicplayer-release.apk
+./gradlew :apps:musicplayer:testDebugUnitTest          # tags ID3, chemins SAF, ordre aléatoire, noms de fichiers
 ```
 
 Le build release est signé avec la clé debug, ce qui permet de l'installer directement.
