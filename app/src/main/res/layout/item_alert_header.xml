@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="8dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="14dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Vérification"
+            android:textAppearance="@style/SM.Label" />
+
+        <TextView
+            android:id="@+id/info"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="Vérification légère toutes les 3 h en arrière-plan (réseau requis, batterie non faible). Aucune localisation GPS."
+            android:textAppearance="@style/SM.Detail" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/checkNow"
+            style="@style/Widget.Material3.Button.TextButton.Icon"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="-12dp"
+            android:text="Vérifier maintenant"
+            app:icon="@drawable/ic_refresh"
+            xmlns:app="http://schemas.android.com/apk/res-auto" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

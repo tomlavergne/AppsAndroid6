@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Contrôles communs aux deux cartes (raster osmdroid et vectorielle MapLibre). -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="8dp">
+
+        <com.google.android.material.button.MaterialButtonToggleGroup
+            android:id="@+id/layers"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_rounded_bg"
+            app:selectionRequired="true"
+            app:singleSelection="true">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/l0" style="@style/SM.LayerButton" android:contentDescription="Vent" app:icon="@drawable/ic_air" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/l1" style="@style/SM.LayerButton" android:contentDescription="Houle" app:icon="@drawable/ic_waves" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/l2" style="@style/SM.LayerButton" android:contentDescription="Température eau / air" app:icon="@drawable/ic_thermo" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/l3" style="@style/SM.LayerButton" android:contentDescription="Pluie" app:icon="@drawable/ic_drop_rain" />
+        </com.google.android.material.button.MaterialButtonToggleGroup>
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/galeBanner"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:visibility="gone"
+            app:cardBackgroundColor="@color/warn_container"
+            app:strokeColor="@color/warn"
+            app:strokeWidth="1dp">
+
+            <TextView
+                android:id="@+id/galeText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:padding="10dp"
+                android:textAppearance="?attr/textAppearanceBodyMedium"
+                android:textColor="@color/warn" />
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.progressindicator.LinearProgressIndicator
+            android:id="@+id/progress"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:indeterminate="true"
+            android:visibility="gone" />
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:orientation="vertical">
+
+        <!-- Échelle des couleurs, en bas à droite au-dessus du panneau horaire -->
+        <fr.spotmarine.ui.map.LegendView
+            android:id="@+id/legend"
+            android:layout_width="44dp"
+            android:layout_height="@dimen/legend_height"
+            android:layout_gravity="end"
+            android:layout_marginEnd="8dp"
+            android:layout_marginBottom="8dp"
+            android:background="@drawable/bg_legend"
+            android:contentDescription="Échelle de couleurs" />
+
+        <!-- Panneau horaire : pleine largeur, collé en bas, curseur gradué -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/outline_variant" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@color/map_panel"
+            android:orientation="vertical"
+            android:paddingTop="8dp"
+            android:paddingBottom="4dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp">
+
+                <TextView
+                    android:id="@+id/timeLabel"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:textAppearance="?attr/textAppearanceTitleMedium"
+                    android:textColor="@color/on_bg"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/updated"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="?attr/textAppearanceBodySmall"
+                    android:textColor="@color/muted" />
+            </LinearLayout>
+
+            <com.google.android.material.slider.Slider
+                android:id="@+id/slider"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:contentDescription="Échéance de la prévision"
+                android:stepSize="3"
+                android:value="0"
+                android:valueFrom="0"
+                android:valueTo="48"
+                app:labelBehavior="gone"
+                app:tickVisible="true" />
+
+            <fr.spotmarine.ui.map.TimeScaleView
+                android:id="@+id/timeScale"
+                android:layout_width="match_parent"
+                android:layout_height="22dp"
+                android:importantForAccessibility="no" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

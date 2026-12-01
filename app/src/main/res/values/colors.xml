@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mode clair (défaut des ressources) ; la palette sombre est dans values-night. -->
+<resources>
+    <color name="bg">#F3F5F8</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="surface_high">#E8ECF1</color>
+    <color name="outline">#C2C9D2</color>
+    <color name="outline_variant">#DCE1E7</color>
+    <color name="on_bg">#11161C</color>
+    <color name="on_surface_variant">#434D59</color>
+    <color name="muted">#66717E</color>
+    <color name="primary">#00687A</color>
+    <color name="on_primary">#FFFFFF</color>
+    <color name="primary_container">#B5EBF4</color>
+    <color name="on_primary_container">#001F25</color>
+    <color name="warn">#8A5000</color>
+    <color name="warn_container">#FFE2BA</color>
+    <color name="danger">#BA1A1A</color>
+    <color name="good">#1E7B3A</color>
+    <color name="sun">#E3A100</color>
+    <color name="cloud">#7D8895</color>
+    <color name="rain">#1E6FC2</color>
+    <color name="ic_launcher_background">#10141A</color>
+    <!-- Éléments jusque-là codés en dur -->
+    <color name="row_alt">#0A000000</color>
+    <color name="pill_empty">#1A000000</color>
+    <color name="map_panel">#F5FFFFFF</color>
+    <color name="map_chip_bg">#F2FFFFFF</color>
+    <color name="legend_bg">#E6FFFFFF</color>
+    <color name="scale_minor">#A9B2BC</color>
+    <color name="scale_major">#434D59</color>
+    <color name="scale_day">#11161C</color>
+    <color name="map_coast">#5F6B78</color>
+    <color name="sys_nav">#1B1F24</color>
+    <color name="secondary">#4A6267</color>
+    <color name="on_secondary">#FFFFFF</color>
+    <color name="secondary_container">#CDE7EC</color>
+    <color name="on_secondary_container">#051F23</color>
+    <color name="error">#BA1A1A</color>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <array name="default_wind">
+        <item>14</item>
+        <item>30</item>
+    </array>
+</resources>
