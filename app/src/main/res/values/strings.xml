@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Épure</string>
+    <string name="all_apps">Toutes les applications</string>
+    <string name="empty_home">Appui long sur une app du tiroir,\npuis glisse-la ici</string>
+    <string name="drop_remove">Retirer</string>
+    <string name="drop_uninstall">Désinstaller</string>
+    <string name="search_hint">Rechercher une app</string>
+    <string name="search_clear">Effacer la recherche</string>
+    <string name="search_empty">Aucune app ne correspond</string>
+</resources>
