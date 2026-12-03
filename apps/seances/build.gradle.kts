@@ -6,7 +6,6 @@ android {
     namespace = "fr.seances"
     defaultConfig {
         applicationId = "fr.seances"
-        versionCode = 1
         versionName = "1.0"
     }
 }

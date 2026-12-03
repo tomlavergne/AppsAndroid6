@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+        Les rapports de plantage passent par le Store, seule app de la suite qui a accès à Internet.
+        Permission « signature » : seules les apps signées avec la clé de la suite peuvent les envoyer
+        ou les recevoir.
+    -->
+    <permission
+        android:name="fr.suite.permission.CRASH"
+        android:label="Rapports de plantage de la suite"
+        android:protectionLevel="signature" />
+    <uses-permission android:name="fr.suite.permission.CRASH" />
+
+    <queries>
+        <package android:name="fr.store" />
+    </queries>
+
+    <application>
+        <!-- Démarré par Android avant l'app : pose le gestionnaire de plantages, sans code dans l'app. -->
+        <provider
+            android:name="fr.suite.core.crash.CrashInit"
+            android:authorities="${applicationId}.crash"
+            android:exported="false"
+            android:initOrder="1000" />
+    </application>
+</manifest>

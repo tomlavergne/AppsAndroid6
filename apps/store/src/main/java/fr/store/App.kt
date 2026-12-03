@@ -1,0 +1,95 @@
+package fr.store
+
+import android.app.Application
+import fr.store.data.Catalog
+import fr.store.data.Entry
+import fr.store.data.Prefs
+import fr.store.data.Repo
+import fr.store.notif.Notifier
+import fr.store.work.UpdateWorker
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+
+/** Téléchargement ou installation en cours pour une app. */
+sealed class Task {
+    /** [progress] 0-100, ou -1 si inconnu. */
+    data class Downloading(val progress: Int) : Task()
+    object Installing : Task()
+    data class Failed(val message: String) : Task()
+}
+
+class App : Application() {
+    lateinit var prefs: Prefs
+
+    val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    @Volatile var catalog: Catalog? = null
+        private set
+
+    private val _entries = MutableStateFlow<List<Entry>>(emptyList())
+    val entries: StateFlow<List<Entry>> = _entries
+
+    private val _tasks = MutableStateFlow<Map<String, Task>>(emptyMap())
+    val tasks: StateFlow<Map<String, Task>> = _tasks
+
+    /** Dernière erreur de chargement du catalogue (null si tout va bien). */
+    private val _error = MutableStateFlow<String?>(null)
+    val error: StateFlow<String?> = _error
+
+    private val _loading = MutableStateFlow(false)
+    val loading: StateFlow<Boolean> = _loading
+
+    private val lock = Mutex()
+
+    override fun onCreate() {
+        super.onCreate()
+        instance = this
+        prefs = Prefs(this)
+        prefs.applyTheme()
+        Notifier.createChannels(this)
+        catalog = Repo.cached(this)
+        recompute()
+        scope.launch { runCatching { UpdateWorker.schedule(this@App) } }
+    }
+
+    /** Recalcule l'état des apps depuis le catalogue connu (après une installation, par ex.). */
+    fun recompute() {
+        val c = catalog ?: return
+        _entries.value = runCatching { Repo.entries(this, c, prefs.channel) }.getOrDefault(_entries.value)
+    }
+
+    /** Recharge le catalogue depuis le réseau ; garde la copie précédente en cas d'échec. Bloquant. */
+    suspend fun refresh(): Boolean = lock.withLock {
+        _loading.value = true
+        try {
+            val c = Repo.fetch(this, prefs.catalog)
+            catalog = c
+            prefs.lastCheck = System.currentTimeMillis()
+            _error.value = null
+            recompute()
+            true
+        } catch (e: Exception) {
+            _error.value = e.message ?: "Catalogue injoignable"
+            recompute()
+            false
+        } finally {
+            _loading.value = false
+        }
+    }
+
+    fun setTask(pkg: String, task: Task?) {
+        _tasks.update { if (task == null) it - pkg else it + (pkg to task) }
+    }
+
+    companion object {
+        lateinit var instance: App
+            private set
+    }
+}

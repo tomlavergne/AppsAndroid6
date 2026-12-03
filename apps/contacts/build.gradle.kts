@@ -6,7 +6,6 @@ android {
     namespace = "fr.contacts"
     defaultConfig {
         applicationId = "fr.contacts"
-        versionCode = 1
         versionName = "1.0"
     }
 }

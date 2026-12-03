@@ -6,7 +6,6 @@ android {
     namespace = "fr.spotmarine"
     defaultConfig {
         applicationId = "fr.spotmarine"
-        versionCode = 1
         versionName = "1.0"
     }
     // MapLibre embarque un moteur natif par processeur : un APK par architecture, bibliothèques compressées.

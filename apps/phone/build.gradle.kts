@@ -6,7 +6,6 @@ android {
     namespace = "fr.telephone"
     defaultConfig {
         applicationId = "fr.telephone"
-        versionCode = 1
         versionName = "1.0"
     }
 }

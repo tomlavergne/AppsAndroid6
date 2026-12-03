@@ -17,6 +17,7 @@ rootProject.name = "AndroidSuite"
 
 // Modules partagés
 include(":core:ui")
+include(":core:crash")
 
 // Apps
 include(":apps:launcher")
@@ -27,3 +28,4 @@ include(":apps:seances")
 include(":apps:messages")
 include(":apps:phone")
 include(":apps:contacts")
+include(":apps:store")

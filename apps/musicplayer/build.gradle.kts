@@ -6,7 +6,6 @@ android {
     namespace = "fr.musique"
     defaultConfig {
         applicationId = "fr.musique"
-        versionCode = 1
         versionName = "1.0"
     }
 }

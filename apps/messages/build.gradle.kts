@@ -6,7 +6,6 @@ android {
     namespace = "fr.messages"
     defaultConfig {
         applicationId = "fr.messages"
-        versionCode = 1
         versionName = "1.0"
     }
 }

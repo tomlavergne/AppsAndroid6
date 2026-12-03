@@ -6,7 +6,6 @@ android {
     namespace = "fr.epure.launcher"
     defaultConfig {
         applicationId = "fr.epure.launcher"
-        versionCode = 1
         versionName = "1.0"
     }
 }

@@ -6,7 +6,6 @@ android {
     namespace = "fr.lecture"
     defaultConfig {
         applicationId = "fr.lecture"
-        versionCode = 1
         versionName = "1.0"
     }
 }

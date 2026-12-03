@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="4dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/back"
+            style="@style/L.IconButton"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:contentDescription="Retour"
+            app:icon="@drawable/ic_back" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingStart="8dp"
+            android:text="Réglages"
+            android:textAppearance="?attr/textAppearanceTitleLarge"
+            android:textColor="@color/on_bg" />
+    </LinearLayout>
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="24dp">
+
+            <TextView style="@style/L.SettingsHeader" android:text="Apparence" />
+
+            <LinearLayout android:id="@+id/theme" style="@style/L.SettingsRow">
+                <TextView style="@style/L.SettingsTitle" android:text="Thème" />
+                <TextView android:id="@+id/themeValue" style="@style/L.SettingsSummary" />
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/accent" style="@style/L.SettingsRow">
+                <TextView style="@style/L.SettingsTitle" android:text="Couleur d'accent" />
+                <TextView android:id="@+id/accentValue" style="@style/L.SettingsSummary" />
+            </LinearLayout>
+
+            <TextView style="@style/L.SettingsHeader" android:text="Mises à jour" />
+
+            <LinearLayout android:id="@+id/channel" style="@style/L.SettingsRow">
+                <TextView style="@style/L.SettingsTitle" android:text="Canal" />
+                <TextView android:id="@+id/channelValue" style="@style/L.SettingsSummary" />
+            </LinearLayout>
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/daily"
+                style="@style/L.Switch"
+                android:text="Vérifier chaque jour" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/autoInstall"
+                style="@style/L.Switch"
+                android:text="Installer automatiquement" />
+
+            <TextView android:id="@+id/autoInstallInfo" style="@style/L.SettingsSummary" android:paddingStart="20dp" android:paddingEnd="20dp" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/wifiOnly"
+                style="@style/L.Switch"
+                android:text="Seulement en Wi-Fi" />
+
+            <LinearLayout android:id="@+id/install" style="@style/L.SettingsRow">
+                <TextView style="@style/L.SettingsTitle" android:text="Installation d'apps" />
+                <TextView android:id="@+id/installValue" style="@style/L.SettingsSummary" />
+            </LinearLayout>
+
+            <TextView style="@style/L.SettingsHeader" android:text="Rapports de plantage" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/crash"
+                style="@style/L.Switch"
+                android:text="Envoyer les rapports de plantage" />
+
+            <LinearLayout android:id="@+id/reports" style="@style/L.SettingsRow">
+                <TextView style="@style/L.SettingsTitle" android:text="Rapports enregistrés" />
+                <TextView android:id="@+id/reportsValue" style="@style/L.SettingsSummary" />
+            </LinearLayout>
+
+            <TextView style="@style/L.SettingsHeader" android:text="Avancé" />
+
+            <LinearLayout android:id="@+id/catalog" style="@style/L.SettingsRow">
+                <TextView style="@style/L.SettingsTitle" android:text="Adresse du catalogue" />
+                <TextView android:id="@+id/catalogValue" style="@style/L.SettingsSummary" />
+            </LinearLayout>
+
+            <TextView style="@style/L.SettingsHeader" android:text="À propos" />
+
+            <LinearLayout android:id="@+id/about" style="@style/L.SettingsRow">
+                <TextView style="@style/L.SettingsTitle" android:text="Store" />
+                <TextView android:id="@+id/aboutValue" style="@style/L.SettingsSummary" />
+            </LinearLayout>
+
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

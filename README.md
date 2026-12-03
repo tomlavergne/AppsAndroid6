@@ -4,7 +4,7 @@ Apps Android à usage personnel, réunies dans un seul dépôt. Elles partagent 
 - Kotlin, vues XML avec viewBinding, Material 3 ;
 - Android 6 minimum (API 23) ;
 - textes en français uniquement ;
-- build release signé avec la clé debug, pour l'installer directement.
+- build release signé avec la clé de production de la suite (`~/.android-suite/`, hors du dépôt), installé et mis à jour par le Store.
 
 | App | Dossier | Rôle |
 |---|---|---|
@@ -16,6 +16,7 @@ Apps Android à usage personnel, réunies dans un seul dépôt. Elles partagent 
 | Messages | [apps/messages](apps/messages) | App SMS et MMS par défaut (double SIM, envois programmés) |
 | Téléphone | [apps/phone](apps/phone) | App d'appel par défaut (journal, contacts, filtrage, double appel) |
 | Contacts | [apps/contacts](apps/contacts) | Carnet d'adresses (groupes, doublons, anniversaires, vCard) |
+| Store | [apps/store](apps/store) | Installe et met à jour les apps de la suite (publication : `tools/store.py`) |
 
 Chaque app a son propre README : fonctions, données, limites.
 
@@ -26,13 +27,17 @@ AndroidSuite/
 ├─ gradle/libs.versions.toml   versions communes (AGP, Kotlin, Material, Media3…)
 ├─ build-logic/                plugins Gradle maison : configuration commune à toutes les apps
 ├─ core/ui/                    thème partagé : clair/sombre, barres système, couleurs d'accent
+├─ core/crash/                 rapports de plantage (ajouté d'office à chaque app)
+├─ tools/store.py              publication dans le Store (voir apps/store/README.md)
 └─ apps/                       une app par dossier (un module Gradle chacune)
 ```
 
 **Configuration commune** (`build-logic/convention/src/main/kotlin/Conventions.kt`). Le plugin `suite.android.application` applique :
 - compileSdk et targetSdk 36, minSdk 23, Java 17 ;
 - viewBinding et BuildConfig ;
-- en release : R8, réduction des ressources et signature avec la clé debug ;
+- en release : R8, réduction des ressources et signature avec la clé de production (la build échoue sans elle) ;
+- versionCode = nombre de commits, versionName suivi du hash du commit ;
+- le module `core/crash`.
 - ressources limitées au français.
 
 Le `build.gradle.kts` d'une app ne déclare donc plus que son identifiant, sa version, ses dépendances et ses particularités, par exemple les APK par processeur de Previ. Les modules partagés utilisent `suite.android.library`.
@@ -63,7 +68,7 @@ adb install -r apps/musicplayer/build/outputs/apk/release/musicplayer-release.ap
    plugins { alias(libs.plugins.suite.application) }
    android {
        namespace = "fr.monapp"
-       defaultConfig { applicationId = "fr.monapp"; versionCode = 1; versionName = "1.0" }
+       defaultConfig { applicationId = "fr.monapp"; versionName = "1.0" }  // versionCode automatique
    }
    dependencies {
        implementation(project(":core:ui"))   // thème partagé
@@ -72,6 +77,7 @@ adb install -r apps/musicplayer/build/outputs/apk/release/musicplayer-release.ap
    ```
 2. Ajouter `include(":apps:monapp")` dans `settings.gradle.kts`.
 3. Dans le manifeste, utiliser un thème qui hérite de `Theme.Suite`.
+4. Pour la publier dans le Store : ajouter `apps/monapp/store.properties` (package, name, summary, description).
 
 **Règle de partage :** du code ne passe dans un module `core/…` que lorsqu'au moins deux apps s'en servent. Avant, il reste dans l'app.
 
