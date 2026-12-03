@@ -1,0 +1,1 @@
+# Règles par défaut suffisantes.

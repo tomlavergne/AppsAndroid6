@@ -38,7 +38,7 @@ object Notifier {
             .setContentTitle(spotName)
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
-            .setColor(ContextCompat.getColor(ctx, R.color.primary))
+            .setColor(ContextCompat.getColor(ctx, fr.suite.core.ui.Accent.of(fr.spotmarine.data.Prefs(ctx).accent).color))
             .setContentIntent(pi)
             .setAutoCancel(true)
             .build()

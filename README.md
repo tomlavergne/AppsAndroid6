@@ -9,9 +9,11 @@ Apps Android à usage personnel, réunies dans un seul dépôt. Elles partagent 
 | App | Dossier | Rôle |
 |---|---|---|
 | Épure | [apps/launcher](apps/launcher) | Launcher sombre et léger |
-| Previ | [apps/previ](apps/previ) | Météo marine (kite, wing, windsurf, surf) |
+| Prévisions | [apps/previ](apps/previ) | Météo marine (kite, wing, windsurf, surf) |
 | Musique | [apps/musicplayer](apps/musicplayer) | Lecteur MP3 hors-ligne |
 | Lecture | [apps/reader](apps/reader) | Lecteur EPUB hors-ligne |
+| Séances | [apps/seances](apps/seances) | Carnet de musculation (programmes, minuteur de repos, records) |
+| Messages | [apps/messages](apps/messages) | App SMS et MMS par défaut (double SIM, envois programmés) |
 
 Chaque app a son propre README : fonctions, données, limites.
 

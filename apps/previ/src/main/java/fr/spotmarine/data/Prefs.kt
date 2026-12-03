@@ -50,6 +50,11 @@ class Prefs(context: Context) {
             .getOrDefault(fr.suite.core.ui.ThemeMode.DARK)
         set(v) = sp.edit().putString("theme", v.name).apply()
 
+    /** Couleur d'accent (clé de core.ui.Accent) ; cyan par défaut, la couleur d'origine de Previ. */
+    var accent: String
+        get() = sp.getString("accent", "cyan")!!
+        set(v) = sp.edit().putString("accent", v).apply()
+
     /** Unité d'affichage du vent. */
     var windUnit: fr.spotmarine.util.WindUnit
         get() = runCatching { fr.spotmarine.util.WindUnit.valueOf(sp.getString("wind_unit", "KTS")!!) }

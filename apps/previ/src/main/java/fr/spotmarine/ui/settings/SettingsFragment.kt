@@ -14,6 +14,7 @@ import fr.spotmarine.R
 import fr.spotmarine.data.Api
 import fr.spotmarine.databinding.FragmentSettingsBinding
 import fr.spotmarine.util.Fmt
+import fr.suite.core.ui.Accent
 import fr.suite.core.ui.Theme
 import fr.suite.core.ui.ThemeMode
 import fr.spotmarine.util.Units
@@ -39,6 +40,29 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
             if (mode == p.theme) return@addOnButtonCheckedListener
             p.theme = mode
             Theme.apply(mode)
+        }
+
+        // Couleur d'accent, comme dans les autres apps de la suite : l'écran est recréé avec la nouvelle couleur
+        val accent = Accent.of(p.accent)
+        b.accentValue.text = accent.label
+        b.accentRow.setOnClickListener {
+            val ctx = requireContext()
+            val items = Accent.all.map { a ->
+                android.text.SpannableString("●  ${a.label}").apply {
+                    setSpan(android.text.style.ForegroundColorSpan(ctx.getColor(a.color)), 0, 1, 0)
+                    setSpan(android.text.style.RelativeSizeSpan(1.4f), 0, 1, 0)
+                }
+            }.toTypedArray<CharSequence>()
+            com.google.android.material.dialog.MaterialAlertDialogBuilder(ctx)
+                .setTitle("Couleur d'accent")
+                .setSingleChoiceItems(items, Accent.all.indexOf(accent)) { d, i ->
+                    d.dismiss()
+                    if (Accent.all[i].key != p.accent) {
+                        p.accent = Accent.all[i].key
+                        requireActivity().recreate()
+                    }
+                }
+                .show()
         }
 
         // --- Unités ---
@@ -93,7 +117,7 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
             (activity as? MainActivity)?.snack("Cache vidé")
         }
 
-        b.about.text = "Previ ${BuildConfig.VERSION_NAME}\n\n" +
+        b.about.text = "Prévisions ${BuildConfig.VERSION_NAME}\n\n" +
             "• Vent, températures, pression : Open-Meteo (ECMWF, Météo-France AROME, NOAA GFS).\n" +
             "• Houle, T° de l'eau : Open-Meteo Marine.\n" +
             "• Marées : calcul harmonique (marégraphe de Brest, UHSLC) calé sur les annuaires SHOM ; " +

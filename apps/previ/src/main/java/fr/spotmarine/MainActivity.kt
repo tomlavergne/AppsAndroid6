@@ -16,6 +16,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
+import fr.spotmarine.data.Prefs
 import fr.spotmarine.databinding.ActivityMainBinding
 import fr.spotmarine.ui.alerts.AlertsFragment
 import fr.spotmarine.ui.map.MapFragment
@@ -47,6 +48,8 @@ class MainActivity : AppCompatActivity() {
                 Fragment()
             }
         }
+        // Couleur d'accent choisie dans les réglages, appliquée par-dessus le thème
+        theme.applyStyle(fr.suite.core.ui.Accent.of(Prefs(this).accent).style, true)
         super.onCreate(savedInstanceState)
         supportFragmentManager.fragments
             .filter { it.tag != null && it.tag !in tabs.values && it !is androidx.fragment.app.DialogFragment }

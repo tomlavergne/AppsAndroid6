@@ -32,7 +32,7 @@ class WindDialView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? 
     private val tick = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeWidth = 1.2f * d; color = ContextCompat.getColor(ctx, R.color.muted) }
     private val sea = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE; strokeWidth = 5f * d; strokeCap = Paint.Cap.ROUND
-        color = ContextCompat.getColor(ctx, R.color.primary); alpha = 110
+        color = fr.suite.core.ui.Accent.primary(ctx); alpha = 110
     }
     private val label = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = ContextCompat.getColor(ctx, R.color.on_surface_variant); textSize = 12f * d

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/nav_home" android:icon="@drawable/ic_home" android:title="Accueil" />
+    <item android:id="@+id/nav_history" android:icon="@drawable/ic_calendar" android:title="Historique" />
+    <item android:id="@+id/nav_exercises" android:icon="@drawable/ic_dumbbell" android:title="Exercices" />
+    <item android:id="@+id/nav_settings" android:icon="@drawable/ic_settings" android:title="Réglages" />
+</menu>

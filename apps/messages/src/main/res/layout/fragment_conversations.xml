@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg">
+
+    <!-- Le focus reste ici au lancement : pas de clavier ouvert sur la recherche -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:focusable="true"
+        android:focusableInTouchMode="true"
+        android:orientation="vertical">
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="56dp">
+
+            <LinearLayout
+                android:id="@+id/titleBar"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="horizontal">
+
+                <!-- Retour à la liste, visible dans les archives -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/archiveBack"
+                    style="@style/L.IconButton"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_gravity="center_vertical"
+                    android:layout_marginStart="4dp"
+                    android:contentDescription="Retour aux conversations"
+                    android:visibility="gone"
+                    app:icon="@drawable/ic_back" />
+
+                <TextView android:id="@+id/title" style="@style/L.Title" />
+
+                <!-- Les archives, cachées derrière ce bouton -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/archiveOpen"
+                    style="@style/L.IconButton"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_gravity="center_vertical"
+                    android:layout_marginEnd="8dp"
+                    android:contentDescription="Conversations archivées"
+                    app:icon="@drawable/ic_archive" />
+            </LinearLayout>
+
+            <!-- Barre de sélection (appui long) -->
+            <LinearLayout
+                android:id="@+id/selectionBar"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@color/surface"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
+                android:visibility="gone">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/selClose"
+                    style="@style/L.IconButton"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:contentDescription="Annuler la sélection"
+                    app:icon="@drawable/ic_close" />
+
+                <TextView
+                    android:id="@+id/selCount"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:paddingStart="8dp"
+                    android:textAppearance="?attr/textAppearanceTitleMedium"
+                    android:textColor="@color/on_bg" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/selPin"
+                    style="@style/L.IconButton"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:contentDescription="Épingler"
+                    app:icon="@drawable/ic_pin" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/selArchive"
+                    style="@style/L.IconButton"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:contentDescription="Archiver"
+                    app:icon="@drawable/ic_archive" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/selRead"
+                    style="@style/L.IconButton"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:contentDescription="Marquer comme lu"
+                    app:icon="@drawable/ic_done_all" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/selBlock"
+                    style="@style/L.IconButton"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:contentDescription="Bloquer"
+                    app:icon="@drawable/ic_block" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/selDelete"
+                    style="@style/L.IconButton"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:contentDescription="Supprimer"
+                    app:icon="@drawable/ic_delete" />
+            </LinearLayout>
+        </FrameLayout>
+
+        <EditText
+            android:id="@+id/search"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginStart="16dp"
+            android:layout_marginEnd="16dp"
+            android:layout_marginBottom="8dp"
+            android:background="@drawable/pill"
+            android:drawableStart="@drawable/ic_search"
+            android:drawablePadding="12dp"
+            android:hint="Rechercher dans les messages"
+            android:imeOptions="actionSearch"
+            android:importantForAutofill="no"
+            android:inputType="text"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:textAppearance="@style/L.Primary"
+            android:textColorHint="@color/muted" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/list"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:clipToPadding="false"
+            android:paddingBottom="88dp" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/empty"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:gravity="center"
+        android:padding="32dp"
+        android:textAppearance="@style/L.Secondary"
+        android:visibility="gone" />
+
+    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+        android:id="@+id/fab"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_margin="16dp"
+        android:text="Nouveau"
+        app:icon="@drawable/ic_edit" />
+</FrameLayout>

@@ -20,7 +20,7 @@
     <color name="sun">#E3A100</color>
     <color name="cloud">#7D8895</color>
     <color name="rain">#1E6FC2</color>
-    <color name="ic_launcher_background">#10141A</color>
+    <color name="ic_launcher_background">#000000</color>
     <!-- Éléments jusque-là codés en dur -->
     <color name="row_alt">#0A000000</color>
     <color name="pill_empty">#1A000000</color>

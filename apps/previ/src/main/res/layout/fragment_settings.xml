@@ -43,6 +43,23 @@
 
         <TextView style="@style/SM.RowSub" android:layout_marginTop="6dp"
             android:text="« Système » suit le mode sombre d'Android (Android 10 et plus) ; sur les versions plus anciennes, il équivaut à Clair." />
+
+        <LinearLayout
+            android:id="@+id/accentRow"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="?attr/selectableItemBackground"
+            android:orientation="vertical"
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp">
+
+            <TextView style="@style/SM.RowTitle" android:text="Couleur d'accent" />
+
+            <TextView
+                android:id="@+id/accentValue"
+                style="@style/SM.RowSub" />
+        </LinearLayout>
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 

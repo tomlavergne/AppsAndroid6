@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:orientation="horizontal">
+
+        <TextView style="@style/L.Title" android:text="Réglages" />
+    </LinearLayout>
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="24dp">
+
+            <TextView style="@style/L.SettingsHeader" android:paddingTop="8dp" android:text="Apparence" />
+
+            <LinearLayout android:id="@+id/theme" style="@style/L.SettingsRow">
+                <TextView style="@style/L.SettingsTitle" android:text="Thème" />
+                <TextView android:id="@+id/themeValue" style="@style/L.SettingsSummary" />
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/accent" style="@style/L.SettingsRow">
+                <TextView style="@style/L.SettingsTitle" android:text="Couleur d'accent" />
+                <TextView android:id="@+id/accentValue" style="@style/L.SettingsSummary" />
+            </LinearLayout>
+
+            <TextView style="@style/L.SettingsHeader" android:text="Envoi" />
+
+            <LinearLayout android:id="@+id/sim" style="@style/L.SettingsRow">
+                <TextView style="@style/L.SettingsTitle" android:text="SIM d'envoi par défaut" />
+                <TextView android:id="@+id/simValue" style="@style/L.SettingsSummary" />
+            </LinearLayout>
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/reports"
+                style="@style/L.Switch"
+                android:text="Accusés de réception" />
+
+            <LinearLayout android:id="@+id/mmsAfter" style="@style/L.SettingsRow">
+                <TextView style="@style/L.SettingsTitle" android:text="Envoyer les longs messages en MMS" />
+                <TextView android:id="@+id/mmsAfterValue" style="@style/L.SettingsSummary" />
+            </LinearLayout>
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/simplify"
+                style="@style/L.Switch"
+                android:text="Remplacer les caractères spéciaux (ê, œ, ’…) pour garder 160 caractères par SMS" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/counter"
+                style="@style/L.Switch"
+                android:text="Compteur de caractères" />
+
+            <TextView style="@style/L.SettingsHeader" android:text="Réception" />
+
+            <LinearLayout android:id="@+id/notifications" style="@style/L.SettingsRow">
+                <TextView style="@style/L.SettingsTitle" android:text="Notifications" />
+                <TextView style="@style/L.SettingsSummary" android:text="Son, vibration, affichage sur l'écran verrouillé" />
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/blocked" style="@style/L.SettingsRow">
+                <TextView style="@style/L.SettingsTitle" android:text="Numéros bloqués" />
+                <TextView android:id="@+id/blockedValue" style="@style/L.SettingsSummary" />
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/defaultApp" style="@style/L.SettingsRow">
+                <TextView style="@style/L.SettingsTitle" android:text="App SMS par défaut" />
+                <TextView android:id="@+id/defaultAppValue" style="@style/L.SettingsSummary" />
+            </LinearLayout>
+
+            <TextView style="@style/L.SettingsHeader" android:text="Sauvegarde" />
+
+            <LinearLayout android:id="@+id/exportBackup" style="@style/L.SettingsRow">
+                <TextView style="@style/L.SettingsTitle" android:text="Exporter tous les messages" />
+                <TextView style="@style/L.SettingsSummary" android:text="SMS, MMS avec leurs pièces jointes, archives, envois programmés et réglages, dans un fichier" />
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/importBackup" style="@style/L.SettingsRow">
+                <TextView style="@style/L.SettingsTitle" android:text="Importer une sauvegarde" />
+                <TextView style="@style/L.SettingsSummary" android:text="Ajoute les messages absents, sans rien effacer" />
+            </LinearLayout>
+
+            <TextView style="@style/L.SettingsHeader" android:text="À propos" />
+
+            <TextView
+                android:id="@+id/version"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingStart="20dp"
+                android:paddingEnd="20dp"
+                android:textAppearance="@style/L.Secondary" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

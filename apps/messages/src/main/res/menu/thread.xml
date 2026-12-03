@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item android:id="@+id/call" android:icon="@drawable/ic_call" android:title="Appeler" app:showAsAction="ifRoom" />
+    <item android:id="@+id/pin" android:title="Épingler" app:showAsAction="never" />
+    <item android:id="@+id/archive" android:title="Archiver" app:showAsAction="never" />
+    <item android:id="@+id/block" android:title="Bloquer" app:showAsAction="never" />
+    <item android:id="@+id/details" android:title="Participants" app:showAsAction="never" />
+    <item android:id="@+id/delete" android:title="Supprimer la conversation" app:showAsAction="never" />
+</menu>

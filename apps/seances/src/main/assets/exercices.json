@@ -1,0 +1,707 @@
+[
+{
+"n": "Développé couché (barre)",
+"m": "Pectoraux",
+"t": "WEIGHT",
+"r": 120
+},
+{
+"n": "Développé couché (haltères)",
+"m": "Pectoraux",
+"t": "WEIGHT",
+"r": 120
+},
+{
+"n": "Développé incliné (barre)",
+"m": "Pectoraux",
+"t": "WEIGHT",
+"r": 120
+},
+{
+"n": "Développé incliné (haltères)",
+"m": "Pectoraux",
+"t": "WEIGHT",
+"r": 120
+},
+{
+"n": "Développé décliné",
+"m": "Pectoraux",
+"t": "WEIGHT",
+"r": 120
+},
+{
+"n": "Écarté (haltères)",
+"m": "Pectoraux",
+"t": "WEIGHT",
+"r": 120
+},
+{
+"n": "Écarté à la poulie",
+"m": "Pectoraux",
+"t": "WEIGHT",
+"r": 120
+},
+{
+"n": "Pec deck",
+"m": "Pectoraux",
+"t": "WEIGHT",
+"r": 120
+},
+{
+"n": "Développé à la machine",
+"m": "Pectoraux",
+"t": "WEIGHT",
+"r": 120
+},
+{
+"n": "Pompes",
+"m": "Pectoraux",
+"t": "BODYWEIGHT",
+"r": 90
+},
+{
+"n": "Pompes inclinées",
+"m": "Pectoraux",
+"t": "BODYWEIGHT",
+"r": 90
+},
+{
+"n": "Pompes déclinées",
+"m": "Pectoraux",
+"t": "BODYWEIGHT",
+"r": 90
+},
+{
+"n": "Dips (pectoraux)",
+"m": "Pectoraux",
+"t": "BODYWEIGHT",
+"r": 90
+},
+{
+"n": "Soulevé de terre",
+"m": "Dos",
+"t": "WEIGHT",
+"r": 120
+},
+{
+"n": "Rowing barre",
+"m": "Dos",
+"t": "WEIGHT",
+"r": 120
+},
+{
+"n": "Rowing haltère (un bras)",
+"m": "Dos",
+"t": "WEIGHT",
+"r": 120
+},
+{
+"n": "Tirage vertical",
+"m": "Dos",
+"t": "WEIGHT",
+"r": 120
+},
+{
+"n": "Tirage horizontal",
+"m": "Dos",
+"t": "WEIGHT",
+"r": 120
+},
+{
+"n": "Pull-over (haltère)",
+"m": "Dos",
+"t": "WEIGHT",
+"r": 120
+},
+{
+"n": "Rowing à la machine",
+"m": "Dos",
+"t": "WEIGHT",
+"r": 120
+},
+{
+"n": "Shrugs",
+"m": "Dos",
+"t": "WEIGHT",
+"r": 120
+},
+{
+"n": "Tractions (pronation)",
+"m": "Dos",
+"t": "BODYWEIGHT",
+"r": 120
+},
+{
+"n": "Tractions (supination)",
+"m": "Dos",
+"t": "BODYWEIGHT",
+"r": 120
+},
+{
+"n": "Rowing inversé",
+"m": "Dos",
+"t": "BODYWEIGHT",
+"r": 120
+},
+{
+"n": "Superman",
+"m": "Dos",
+"t": "BODYWEIGHT",
+"r": 120
+},
+{
+"n": "Développé militaire (barre)",
+"m": "Épaules",
+"t": "WEIGHT",
+"r": 90
+},
+{
+"n": "Développé épaules (haltères)",
+"m": "Épaules",
+"t": "WEIGHT",
+"r": 90
+},
+{
+"n": "Développé Arnold",
+"m": "Épaules",
+"t": "WEIGHT",
+"r": 90
+},
+{
+"n": "Élévations latérales",
+"m": "Épaules",
+"t": "WEIGHT",
+"r": 90
+},
+{
+"n": "Élévations frontales",
+"m": "Épaules",
+"t": "WEIGHT",
+"r": 90
+},
+{
+"n": "Oiseau (haltères)",
+"m": "Épaules",
+"t": "WEIGHT",
+"r": 90
+},
+{
+"n": "Face pull",
+"m": "Épaules",
+"t": "WEIGHT",
+"r": 90
+},
+{
+"n": "Rowing menton",
+"m": "Épaules",
+"t": "WEIGHT",
+"r": 90
+},
+{
+"n": "Pompes pike",
+"m": "Épaules",
+"t": "BODYWEIGHT",
+"r": 90
+},
+{
+"n": "Curl barre",
+"m": "Biceps",
+"t": "WEIGHT",
+"r": 75
+},
+{
+"n": "Curl haltères",
+"m": "Biceps",
+"t": "WEIGHT",
+"r": 75
+},
+{
+"n": "Curl marteau",
+"m": "Biceps",
+"t": "WEIGHT",
+"r": 75
+},
+{
+"n": "Curl incliné",
+"m": "Biceps",
+"t": "WEIGHT",
+"r": 75
+},
+{
+"n": "Curl pupitre",
+"m": "Biceps",
+"t": "WEIGHT",
+"r": 75
+},
+{
+"n": "Curl à la poulie",
+"m": "Biceps",
+"t": "WEIGHT",
+"r": 75
+},
+{
+"n": "Curl concentré",
+"m": "Biceps",
+"t": "WEIGHT",
+"r": 75
+},
+{
+"n": "Barre au front",
+"m": "Triceps",
+"t": "WEIGHT",
+"r": 75
+},
+{
+"n": "Extension nuque (haltère)",
+"m": "Triceps",
+"t": "WEIGHT",
+"r": 75
+},
+{
+"n": "Extension à la poulie",
+"m": "Triceps",
+"t": "WEIGHT",
+"r": 75
+},
+{
+"n": "Kickback",
+"m": "Triceps",
+"t": "WEIGHT",
+"r": 75
+},
+{
+"n": "Développé couché prise serrée",
+"m": "Triceps",
+"t": "WEIGHT",
+"r": 75
+},
+{
+"n": "Dips (triceps)",
+"m": "Triceps",
+"t": "BODYWEIGHT",
+"r": 75
+},
+{
+"n": "Dips sur banc",
+"m": "Triceps",
+"t": "BODYWEIGHT",
+"r": 75
+},
+{
+"n": "Pompes diamant",
+"m": "Triceps",
+"t": "BODYWEIGHT",
+"r": 75
+},
+{
+"n": "Curl poignets",
+"m": "Avant-bras",
+"t": "WEIGHT",
+"r": 60
+},
+{
+"n": "Curl poignets inversé",
+"m": "Avant-bras",
+"t": "WEIGHT",
+"r": 60
+},
+{
+"n": "Suspension à la barre",
+"m": "Avant-bras",
+"t": "DURATION",
+"r": 60,
+"d": 30
+},
+{
+"n": "Squat (barre)",
+"m": "Quadriceps",
+"t": "WEIGHT",
+"r": 150
+},
+{
+"n": "Squat avant",
+"m": "Quadriceps",
+"t": "WEIGHT",
+"r": 150
+},
+{
+"n": "Squat gobelet",
+"m": "Quadriceps",
+"t": "WEIGHT",
+"r": 150
+},
+{
+"n": "Presse à cuisses",
+"m": "Quadriceps",
+"t": "WEIGHT",
+"r": 150
+},
+{
+"n": "Leg extension",
+"m": "Quadriceps",
+"t": "WEIGHT",
+"r": 150
+},
+{
+"n": "Fentes (haltères)",
+"m": "Quadriceps",
+"t": "WEIGHT",
+"r": 150
+},
+{
+"n": "Fentes bulgares",
+"m": "Quadriceps",
+"t": "WEIGHT",
+"r": 150
+},
+{
+"n": "Hack squat",
+"m": "Quadriceps",
+"t": "WEIGHT",
+"r": 150
+},
+{
+"n": "Squat au poids du corps",
+"m": "Quadriceps",
+"t": "BODYWEIGHT",
+"r": 90
+},
+{
+"n": "Fentes marchées",
+"m": "Quadriceps",
+"t": "BODYWEIGHT",
+"r": 90
+},
+{
+"n": "Pistol squat",
+"m": "Quadriceps",
+"t": "BODYWEIGHT",
+"r": 90
+},
+{
+"n": "Step-up",
+"m": "Quadriceps",
+"t": "BODYWEIGHT",
+"r": 90
+},
+{
+"n": "Chaise (contre un mur)",
+"m": "Quadriceps",
+"t": "DURATION",
+"r": 60,
+"d": 45
+},
+{
+"n": "Soulevé de terre jambes tendues",
+"m": "Ischio-jambiers",
+"t": "WEIGHT",
+"r": 120
+},
+{
+"n": "Soulevé de terre roumain",
+"m": "Ischio-jambiers",
+"t": "WEIGHT",
+"r": 120
+},
+{
+"n": "Leg curl allongé",
+"m": "Ischio-jambiers",
+"t": "WEIGHT",
+"r": 120
+},
+{
+"n": "Leg curl assis",
+"m": "Ischio-jambiers",
+"t": "WEIGHT",
+"r": 120
+},
+{
+"n": "Good morning",
+"m": "Ischio-jambiers",
+"t": "WEIGHT",
+"r": 120
+},
+{
+"n": "Hip thrust (barre)",
+"m": "Fessiers",
+"t": "WEIGHT",
+"r": 90
+},
+{
+"n": "Abducteurs à la machine",
+"m": "Fessiers",
+"t": "WEIGHT",
+"r": 90
+},
+{
+"n": "Kickback à la poulie",
+"m": "Fessiers",
+"t": "WEIGHT",
+"r": 90
+},
+{
+"n": "Pont fessier",
+"m": "Fessiers",
+"t": "BODYWEIGHT",
+"r": 60
+},
+{
+"n": "Pont fessier une jambe",
+"m": "Fessiers",
+"t": "BODYWEIGHT",
+"r": 60
+},
+{
+"n": "Mollets debout",
+"m": "Mollets",
+"t": "WEIGHT",
+"r": 60
+},
+{
+"n": "Mollets assis",
+"m": "Mollets",
+"t": "WEIGHT",
+"r": 60
+},
+{
+"n": "Mollets à la presse",
+"m": "Mollets",
+"t": "WEIGHT",
+"r": 60
+},
+{
+"n": "Mollets sur une marche",
+"m": "Mollets",
+"t": "BODYWEIGHT",
+"r": 60
+},
+{
+"n": "Crunch",
+"m": "Abdominaux",
+"t": "BODYWEIGHT",
+"r": 60
+},
+{
+"n": "Relevés de jambes",
+"m": "Abdominaux",
+"t": "BODYWEIGHT",
+"r": 60
+},
+{
+"n": "Relevés de genoux suspendu",
+"m": "Abdominaux",
+"t": "BODYWEIGHT",
+"r": 60
+},
+{
+"n": "Russian twist",
+"m": "Abdominaux",
+"t": "BODYWEIGHT",
+"r": 60
+},
+{
+"n": "Crunch inversé",
+"m": "Abdominaux",
+"t": "BODYWEIGHT",
+"r": 60
+},
+{
+"n": "Mountain climbers",
+"m": "Abdominaux",
+"t": "BODYWEIGHT",
+"r": 60
+},
+{
+"n": "Roulette abdominale",
+"m": "Abdominaux",
+"t": "BODYWEIGHT",
+"r": 60
+},
+{
+"n": "Sit-up",
+"m": "Abdominaux",
+"t": "BODYWEIGHT",
+"r": 60
+},
+{
+"n": "Crunch à la poulie",
+"m": "Abdominaux",
+"t": "WEIGHT",
+"r": 60
+},
+{
+"n": "Planche",
+"m": "Abdominaux",
+"t": "DURATION",
+"r": 60,
+"d": 45
+},
+{
+"n": "Planche latérale",
+"m": "Abdominaux",
+"t": "DURATION",
+"r": 60,
+"d": 45
+},
+{
+"n": "Hollow hold",
+"m": "Abdominaux",
+"t": "DURATION",
+"r": 60,
+"d": 45
+},
+{
+"n": "Course à pied",
+"m": "Cardio",
+"t": "DURATION",
+"r": 60,
+"d": 600
+},
+{
+"n": "Vélo d'appartement",
+"m": "Cardio",
+"t": "DURATION",
+"r": 60,
+"d": 600
+},
+{
+"n": "Rameur",
+"m": "Cardio",
+"t": "DURATION",
+"r": 60,
+"d": 600
+},
+{
+"n": "Corde à sauter",
+"m": "Cardio",
+"t": "DURATION",
+"r": 60,
+"d": 600
+},
+{
+"n": "Elliptique",
+"m": "Cardio",
+"t": "DURATION",
+"r": 60,
+"d": 600
+},
+{
+"n": "Marche rapide",
+"m": "Cardio",
+"t": "DURATION",
+"r": 60,
+"d": 600
+},
+{
+"n": "Burpees",
+"m": "Cardio",
+"t": "DURATION",
+"r": 60,
+"d": 600
+},
+{
+"n": "Jumping jacks",
+"m": "Cardio",
+"t": "DURATION",
+"r": 60,
+"d": 600
+},
+{
+"n": "Ischio-jambiers (debout)",
+"m": "Étirements",
+"t": "STRETCH",
+"d": 30,
+"s": true
+},
+{
+"n": "Quadriceps (debout)",
+"m": "Étirements",
+"t": "STRETCH",
+"d": 30,
+"s": true
+},
+{
+"n": "Fessiers (allongé)",
+"m": "Étirements",
+"t": "STRETCH",
+"d": 30,
+"s": true
+},
+{
+"n": "Psoas (fente)",
+"m": "Étirements",
+"t": "STRETCH",
+"d": 30,
+"s": true
+},
+{
+"n": "Mollets (contre un mur)",
+"m": "Étirements",
+"t": "STRETCH",
+"d": 30,
+"s": true
+},
+{
+"n": "Pectoraux (contre un mur)",
+"m": "Étirements",
+"t": "STRETCH",
+"d": 30
+},
+{
+"n": "Épaules (bras croisé)",
+"m": "Étirements",
+"t": "STRETCH",
+"d": 30,
+"s": true
+},
+{
+"n": "Triceps (au-dessus de la tête)",
+"m": "Étirements",
+"t": "STRETCH",
+"d": 30,
+"s": true
+},
+{
+"n": "Dorsaux (bras tendus)",
+"m": "Étirements",
+"t": "STRETCH",
+"d": 30
+},
+{
+"n": "Adducteurs (papillon)",
+"m": "Étirements",
+"t": "STRETCH",
+"d": 30
+},
+{
+"n": "Nuque (inclinaison)",
+"m": "Étirements",
+"t": "STRETCH",
+"d": 30,
+"s": true
+},
+{
+"n": "Posture de l'enfant",
+"m": "Étirements",
+"t": "STRETCH",
+"d": 40
+},
+{
+"n": "Chat-vache",
+"m": "Étirements",
+"t": "STRETCH",
+"d": 40
+},
+{
+"n": "Cobra",
+"m": "Étirements",
+"t": "STRETCH",
+"d": 40
+},
+{
+"n": "Torsion du dos (allongé)",
+"m": "Étirements",
+"t": "STRETCH",
+"d": 40
+}
+]

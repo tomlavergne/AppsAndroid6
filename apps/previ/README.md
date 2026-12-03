@@ -1,4 +1,4 @@
-# Previ — météo de spot (kite, wing, windsurf, surf)
+# Prévisions — météo de spot (kite, wing, windsurf, surf)
 
 App Android native en Kotlin, avec des vues XML et les composants Material 3. Elle tourne à partir d'Android 6 (API 23). Usage personnel.
 

@@ -68,7 +68,7 @@ class SpotFragment : Fragment(R.layout.fragment_spot) {
         val b = FragmentSpotBinding.bind(view)
         this.b = b
         val ctx = requireContext()
-        b.swipe.setColorSchemeColors(ContextCompat.getColor(ctx, R.color.primary))
+        b.swipe.setColorSchemeColors(fr.suite.core.ui.Accent.primary(ctx))
         b.swipe.setProgressBackgroundColorSchemeColor(ContextCompat.getColor(ctx, R.color.surface_high))
         b.swipe.setOnRefreshListener { load(vm.spot.value, true) }
         b.notifyBtn.setOnClickListener {
@@ -218,7 +218,7 @@ class SpotFragment : Fragment(R.layout.fragment_spot) {
             val model = Api.MODELS.getOrNull(modelIndex())?.label ?: ""
             "${Fmt.dayShort(sel)} · ${Fmt.h(sel)} — prévision $model"
         }
-        b.selLabel.setTextColor(ContextCompat.getColor(ctx, if (sel == null) R.color.on_bg else R.color.primary))
+        b.selLabel.setTextColor(if (sel == null) ContextCompat.getColor(ctx, R.color.on_bg) else fr.suite.core.ui.Accent.primary(ctx))
 
         // --- Vent et ciel ---
         var wind = Double.NaN; var gust = Double.NaN; var dir = Double.NaN

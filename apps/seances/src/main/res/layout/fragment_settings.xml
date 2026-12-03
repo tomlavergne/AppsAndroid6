@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg"
+    android:orientation="vertical">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:gravity="center_vertical"
+        android:paddingStart="20dp"
+        android:text="Réglages"
+        android:textAppearance="?attr/textAppearanceTitleLarge"
+        android:textColor="@color/on_bg"
+        android:textStyle="bold" />
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="24dp">
+
+            <TextView style="@style/L.SettingsHeader" android:paddingTop="8dp" android:text="Apparence" />
+
+            <LinearLayout android:id="@+id/theme" style="@style/L.SettingsRow">
+                <TextView style="@style/L.SettingsTitle" android:text="Thème" />
+                <TextView android:id="@+id/themeValue" style="@style/L.SettingsSummary" />
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/accent" style="@style/L.SettingsRow">
+                <TextView style="@style/L.SettingsTitle" android:text="Couleur d'accent" />
+                <TextView android:id="@+id/accentValue" style="@style/L.SettingsSummary" />
+            </LinearLayout>
+
+            <TextView style="@style/L.SettingsHeader" android:text="Séance" />
+
+            <LinearLayout style="@style/L.SettingsRow" android:background="@null">
+                <TextView style="@style/L.SettingsTitle" android:text="Repos par défaut" />
+                <TextView android:id="@+id/restValue" style="@style/L.SettingsSummary" />
+                <com.google.android.material.slider.Slider
+                    android:id="@+id/rest"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:stepSize="15"
+                    android:valueFrom="15"
+                    android:valueTo="300"
+                    app:labelBehavior="gone"
+                    app:tickVisible="false" />
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/step" style="@style/L.SettingsRow">
+                <TextView style="@style/L.SettingsTitle" android:text="Pas des charges (− / +)" />
+                <TextView android:id="@+id/stepValue" style="@style/L.SettingsSummary" />
+            </LinearLayout>
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/sound"
+                style="@style/L.Switch"
+                android:text="Bip à la fin du repos" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/vibrate"
+                style="@style/L.Switch"
+                android:text="Vibration à la fin du repos" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/screenOn"
+                style="@style/L.Switch"
+                android:text="Garder l'écran allumé pendant la séance" />
+
+            <TextView style="@style/L.SettingsHeader" android:text="Exercices" />
+
+            <LinearLayout android:id="@+id/unhide" style="@style/L.SettingsRow">
+                <TextView style="@style/L.SettingsTitle" android:text="Réafficher les exercices masqués" />
+                <TextView android:id="@+id/hiddenValue" style="@style/L.SettingsSummary" />
+            </LinearLayout>
+
+            <TextView style="@style/L.SettingsHeader" android:text="Sauvegarde" />
+
+            <LinearLayout android:id="@+id/exportBackup" style="@style/L.SettingsRow">
+                <TextView style="@style/L.SettingsTitle" android:text="Exporter toutes les données" />
+                <TextView style="@style/L.SettingsSummary" android:text="Exercices, programmes et séances, dans un fichier" />
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/importBackup" style="@style/L.SettingsRow">
+                <TextView style="@style/L.SettingsTitle" android:text="Importer une sauvegarde" />
+                <TextView style="@style/L.SettingsSummary" android:text="Remplace les données actuelles (pour un nouveau téléphone)" />
+            </LinearLayout>
+
+            <TextView style="@style/L.SettingsHeader" android:text="À propos" />
+
+            <TextView
+                android:id="@+id/version"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingStart="20dp"
+                android:paddingEnd="20dp"
+                android:textAppearance="@style/L.Secondary" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

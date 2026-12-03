@@ -26,7 +26,7 @@ class TideChartView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet?
     private var now = 0L
     private var markerLabel = "Ici"
 
-    private val primary = ContextCompat.getColor(ctx, R.color.primary)
+    private val primary = fr.suite.core.ui.Accent.primary(ctx)
     private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE; strokeWidth = 2.5f * d; color = primary
     }
