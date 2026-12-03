@@ -14,6 +14,8 @@ Apps Android à usage personnel, réunies dans un seul dépôt. Elles partagent 
 | Lecture | [apps/reader](apps/reader) | Lecteur EPUB hors-ligne |
 | Séances | [apps/seances](apps/seances) | Carnet de musculation (programmes, minuteur de repos, records) |
 | Messages | [apps/messages](apps/messages) | App SMS et MMS par défaut (double SIM, envois programmés) |
+| Téléphone | [apps/phone](apps/phone) | App d'appel par défaut (journal, contacts, filtrage, double appel) |
+| Contacts | [apps/contacts](apps/contacts) | Carnet d'adresses (groupes, doublons, anniversaires, vCard) |
 
 Chaque app a son propre README : fonctions, données, limites.
 

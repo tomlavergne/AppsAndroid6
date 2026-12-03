@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Action de la fiche : icône au-dessus du libellé -->
+<com.google.android.material.button.MaterialButton xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="@style/Widget.Material3.Button.TextButton.Icon"
+    android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    android:layout_weight="1"
+    android:maxLines="1"
+    android:textSize="12sp"
+    app:iconGravity="top"
+    app:iconPadding="6dp"
+    app:iconSize="26dp" />

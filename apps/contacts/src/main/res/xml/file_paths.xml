@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Photo prise par l'appareil photo, vCard partagées : dans le cache de l'app -->
+<paths>
+    <cache-path name="photos" path="photos/" />
+    <cache-path name="share" path="share/" />
+</paths>

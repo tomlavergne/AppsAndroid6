@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:orientation="horizontal">
+
+        <TextView style="@style/L.Title" android:text="Réglages" />
+    </LinearLayout>
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="24dp">
+
+            <TextView style="@style/L.SettingsHeader" android:paddingTop="8dp" android:text="Apparence" />
+
+            <LinearLayout android:id="@+id/theme" style="@style/L.SettingsRow">
+                <TextView style="@style/L.SettingsTitle" android:text="Thème" />
+                <TextView android:id="@+id/themeValue" style="@style/L.SettingsSummary" />
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/accent" style="@style/L.SettingsRow">
+                <TextView style="@style/L.SettingsTitle" android:text="Couleur d'accent" />
+                <TextView android:id="@+id/accentValue" style="@style/L.SettingsSummary" />
+            </LinearLayout>
+
+            <TextView style="@style/L.SettingsHeader" android:text="Filtrage des appels" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/blockHidden"
+                style="@style/L.Switch"
+                android:text="Rejeter les numéros masqués" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/blockUnknown"
+                style="@style/L.Switch"
+                android:text="Rejeter les numéros absents des contacts" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/blockTelemarketing"
+                style="@style/L.Switch"
+                android:text="Rejeter les démarcheurs (numéros 0162, 0163, 0270, 0271, 0377, 0378, 0424, 0425, 0568, 0569, 0948, 0949)" />
+
+            <TextView
+                android:id="@+id/filterNote"
+                style="@style/L.SettingsSummary"
+                android:paddingStart="20dp"
+                android:paddingEnd="20dp"
+                android:textAppearance="@style/L.Small" />
+
+            <LinearLayout android:id="@+id/blocked" style="@style/L.SettingsRow">
+                <TextView style="@style/L.SettingsTitle" android:text="Numéros bloqués" />
+                <TextView android:id="@+id/blockedValue" style="@style/L.SettingsSummary" />
+            </LinearLayout>
+
+            <TextView style="@style/L.SettingsHeader" android:text="Appels" />
+
+            <LinearLayout android:id="@+id/voicemail" style="@style/L.SettingsRow">
+                <TextView style="@style/L.SettingsTitle" android:text="Messagerie vocale" />
+                <TextView android:id="@+id/voicemailValue" style="@style/L.SettingsSummary" />
+            </LinearLayout>
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/dialTones"
+                style="@style/L.Switch"
+                android:text="Son des touches du clavier" />
+
+            <LinearLayout android:id="@+id/callSettings" style="@style/L.SettingsRow">
+                <TextView style="@style/L.SettingsTitle" android:text="Réglages d'appel d'Android" />
+                <TextView style="@style/L.SettingsSummary" android:text="SIM par défaut, renvoi d'appel, double appel de l'opérateur" />
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/notifications" style="@style/L.SettingsRow">
+                <TextView style="@style/L.SettingsTitle" android:text="Notifications" />
+                <TextView style="@style/L.SettingsSummary" android:text="Appels manqués, messagerie vocale, écran verrouillé" />
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/defaultApp" style="@style/L.SettingsRow">
+                <TextView style="@style/L.SettingsTitle" android:text="App de téléphone par défaut" />
+                <TextView android:id="@+id/defaultAppValue" style="@style/L.SettingsSummary" />
+            </LinearLayout>
+
+            <TextView style="@style/L.SettingsHeader" android:text="À propos" />
+
+            <TextView
+                android:id="@+id/version"
+                style="@style/L.SettingsSummary"
+                android:paddingStart="20dp"
+                android:paddingTop="8dp"
+                android:paddingEnd="20dp" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

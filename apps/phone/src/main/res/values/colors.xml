@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- L'app garde la palette par défaut du thème partagé (core/ui). -->
+<resources>
+    <color name="ic_launcher_background">#000000</color>
+    <!-- Écran d'appel -->
+    <color name="incall_bg">#101114</color>
+    <color name="incall_fg">#FFFFFF</color>
+    <color name="incall_muted">#A8ABB2</color>
+    <color name="incall_button">#2A2C31</color>
+    <color name="answer">#1E8E3E</color>
+    <color name="hangup">#D93025</color>
+</resources>
