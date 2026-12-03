@@ -9,7 +9,7 @@ class Prefs(context: Context) {
     fun load(): LauncherState = LauncherState().apply {
         decode(
             home = sp.getString(K_HOME, null),
-            dock = sp.getString(K_DOCK, null),
+            pending = sp.getString(K_PENDING, null),
             renames = sp.getString(K_RENAME, null),
             hidden = sp.getString(K_HIDDEN, null),
             legacyFavorites = sp.getString(K_LEGACY_FAV, null),
@@ -25,7 +25,6 @@ class Prefs(context: Context) {
     fun save(state: LauncherState) {
         val e = sp.edit()
             .putString(K_HOME, state.encodeHome())
-            .putString(K_DOCK, state.encodeDock())
             .putString(K_FOLDERS, state.encodeFolders())
             .putString(K_RENAME, state.encodeRenames())
             .putString(K_HIDDEN, state.encodeHidden())
@@ -34,6 +33,7 @@ class Prefs(context: Context) {
             .putBoolean(K_LARGE_ICONS, state.largeIcons)
             .putBoolean(K_LABELS, state.showLabels)
             .remove(K_LEGACY_FAV)
+        if (state.pending.isEmpty()) e.remove(K_PENDING) else e.putString(K_PENDING, state.encodePending())
         state.backgroundColor?.let { e.putInt(K_BG, it) } ?: e.remove(K_BG)
         e.apply()
     }
@@ -42,7 +42,8 @@ class Prefs(context: Context) {
         const val K_HOME = "home"
         /** Ancienne liste ordonnée des favoris, convertie en cases au premier chargement. */
         const val K_LEGACY_FAV = "favorites"
-        const val K_DOCK = "dock"
+        /** Apps à poser sur l'accueil ; même clé que l'ancien dock, dont les apps y sont ainsi migrées. */
+        const val K_PENDING = "dock"
         const val K_FOLDERS = "folders"
         const val K_RENAME = "renames"
         const val K_HIDDEN = "hidden"

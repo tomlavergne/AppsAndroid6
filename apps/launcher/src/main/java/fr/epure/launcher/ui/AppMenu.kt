@@ -15,13 +15,12 @@ import androidx.appcompat.widget.PopupMenu
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import fr.epure.launcher.HomeActivity
 import fr.epure.launcher.data.AppEntry
-import fr.epure.launcher.data.LauncherState
 import fr.epure.launcher.data.Slot
 
 /** Menus de l'appui long : sur une app, ou sur le fond de l'accueil. */
 class AppMenu(private val home: HomeActivity) {
 
-    enum class Where { HOME, DRAWER, DOCK, FOLDER }
+    enum class Where { HOME, DRAWER, FOLDER }
 
     private val state get() = home.state
 
@@ -39,24 +38,14 @@ class AppMenu(private val home: HomeActivity) {
             else -> m.add(0, FAV_ADD, 0, "Ajouter à l'accueil")
         }
 
-        val dock = m.addSubMenu(0, 0, 1, if (where == Where.DOCK) "Changer d'emplacement" else "Mettre dans le dock")
-        for (slot in 0 until LauncherState.DOCK_SIZE) {
-            val current = state.dock[slot]?.let { k -> home.apps.firstOrNull { it.key == k } }
-            val name = current?.let { home.labelOf(it) } ?: "vide"
-            dock.add(0, DOCK_BASE + slot, slot, "Emplacement ${slot + 1} · $name")
-        }
-        if (state.dockSlotOf(key) >= 0) m.add(0, DOCK_REMOVE, 2, "Retirer du dock")
-
         m.add(0, RENAME, 3, "Renommer…")
-        if (where != Where.DOCK) {
-            if (key in state.hidden) m.add(0, UNHIDE, 4, "Afficher dans le tiroir")
-            else m.add(0, HIDE, 4, "Masquer du tiroir")
-        }
+        if (key in state.hidden) m.add(0, UNHIDE, 4, "Afficher dans le tiroir")
+        else m.add(0, HIDE, 4, "Masquer du tiroir")
         m.add(0, INFO, 5, "Infos de l'app")
         if (!app.isSystem) m.add(0, UNINSTALL, 6, "Désinstaller")
 
         pm.setOnMenuItemClickListener { item ->
-            when (val id = item.itemId) {
+            when (item.itemId) {
                 FAV_ADD -> {
                     if (!state.addToHome(key, home.homeCapacity)) {
                         home.toast("Plus de place sur l'accueil")
@@ -65,9 +54,6 @@ class AppMenu(private val home: HomeActivity) {
                     if (where == Where.DRAWER) home.closeDrawer()
                 }
                 FAV_REMOVE -> state.remove(key)
-                in DOCK_BASE until DOCK_BASE + LauncherState.DOCK_SIZE ->
-                    state.place(key, Slot.Dock(id - DOCK_BASE), home.homeCapacity)
-                DOCK_REMOVE -> state.removeFromDock(key)
                 RENAME -> { rename(app); return@setOnMenuItemClickListener true }
                 HIDE -> {
                     state.hide(key)
@@ -274,13 +260,11 @@ class AppMenu(private val home: HomeActivity) {
     private companion object {
         const val FAV_ADD = 1
         const val FAV_REMOVE = 2
-        const val DOCK_REMOVE = 3
         const val RENAME = 4
         const val HIDE = 5
         const val UNHIDE = 6
         const val INFO = 7
         const val UNINSTALL = 8
-        const val DOCK_BASE = 100
         const val FOLDER_RENAME = 30
         const val FOLDER_DISSOLVE = 31
         const val FOLDER_DELETE = 32

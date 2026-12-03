@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icône de remplacement pour WhatsApp, dans le style des autres apps : disque noir + motif blanc
+     (bulle de discussion et combiné). Même gabarit que les icônes Android 6 de Musique, Lecture… -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
+    <path android:fillColor="#000000" android:pathData="M24,24m-23,0a23,23 0,1 1,46 0a23,23 0,1 1,-46 0" />
+    <group android:scaleX="1.2" android:scaleY="1.2" android:translateX="9.6" android:translateY="9.6">
+        <!-- Bulle ronde, queue en bas à gauche -->
+        <path
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="1.8"
+            android:strokeLineJoin="round"
+            android:pathData="M12,3A8.5,8.5 0 1,1 7.75,18.86L3.5,20.2L4.64,15.75A8.5,8.5 0 0,1 12,3Z" />
+        <!-- Combiné (icône « call » Material, réduite au centre de la bulle) -->
+        <group android:scaleX="0.45" android:scaleY="0.45" android:translateX="6.6" android:translateY="6.1">
+            <path android:fillColor="#FFFFFF" android:pathData="M6.62,10.79c1.44,2.83 3.76,5.14 6.59,6.59l2.2,-2.2c0.27,-0.27 0.67,-0.36 1.02,-0.24 1.12,0.37 2.33,0.57 3.57,0.57 0.55,0 1,0.45 1,1V20c0,0.55 -0.45,1 -1,1 -9.39,0 -17,-7.61 -17,-17 0,-0.55 0.45,-1 1,-1h3.5c0.55,0 1,0.45 1,1 0,1.25 0.2,2.45 0.57,3.57 0.11,0.35 0.03,0.74 -0.25,1.02l-2.2,2.2z" />
+        </group>
+    </group>
+</vector>

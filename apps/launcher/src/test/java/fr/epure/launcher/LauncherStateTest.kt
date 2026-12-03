@@ -2,7 +2,6 @@ package fr.epure.launcher
 
 import fr.epure.launcher.data.LauncherState
 import fr.epure.launcher.data.Slot
-import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -17,7 +16,7 @@ class LauncherStateTest {
     private val cap = 20
 
     private fun roundTrip(s: LauncherState) = LauncherState().apply {
-        decode(s.encodeHome(), s.encodeDock(), s.encodeRenames(), s.encodeHidden())
+        decode(s.encodeHome(), s.encodePending(), s.encodeRenames(), s.encodeHidden())
     }
 
     @Test fun addToHomeFillsFirstFreeCellOnce() {
@@ -45,29 +44,12 @@ class LauncherStateTest {
         assertEquals(mapOf(0 to b, 5 to a), s.home)
     }
 
-    @Test fun homeToDockSwapsWithDockOccupant() {
-        val s = LauncherState()
-        s.place(a, Slot.Home(3), cap)
-        s.place(b, Slot.Dock(1), cap)
-        s.place(a, Slot.Dock(1), cap)
-        assertEquals(a, s.dock[1])
-        assertEquals(mapOf(3 to b), s.home)
-    }
-
     @Test fun drawerOntoOccupiedHomeCellPushesOccupantToFreeCell() {
         val s = LauncherState()
         s.place(a, Slot.Home(0), cap)
         s.place(b, Slot.Home(0), cap) // b vient du tiroir
         assertEquals(b, s.home[0])
         assertEquals(a, s.home[1])
-    }
-
-    @Test fun drawerOntoOccupiedDockSlotSendsOccupantBackToDrawer() {
-        val s = LauncherState()
-        s.place(a, Slot.Dock(2), cap)
-        s.place(b, Slot.Dock(2), cap)
-        assertEquals(b, s.dock[2])
-        assertNull(s.locate(a))
     }
 
     @Test fun fullHomeRefusesNewAppWithoutChange() {
@@ -80,18 +62,35 @@ class LauncherStateTest {
         assertFalse(s.place(c, Slot.Home(5), 2)) // hors de la grille
     }
 
-    @Test fun anAppHasOnlyOneSlot() {
+    @Test fun pendingAppsGoToFreeCellsOnceAndSkipPlacedOnes() {
         val s = LauncherState()
-        s.place(a, Slot.Dock(0), cap)
-        s.addToHome(a, cap) // quitte le dock
-        assertNull(s.dock[0])
-        assertTrue(s.isOnHome(a))
-        s.place(a, Slot.Dock(3), cap)
-        assertFalse(s.isOnHome(a))
-        assertEquals(Slot.Dock(3), s.locate(a))
+        s.place(a, Slot.Home(0), cap)
+        s.place(b, Slot.Home(2), cap)
+        s.pending.addAll(listOf(c, a, c2))
+        assertTrue(s.flushPending(cap))
+        assertEquals(mapOf(0 to a, 1 to c, 2 to b, 3 to c2), s.home)
+        assertTrue(s.pending.isEmpty())
+        assertFalse(s.flushPending(cap))
     }
 
-    @Test fun removeClearsHomeAndDock() {
+    @Test fun pendingAppsBeyondCapacityStayInDrawer() {
+        val s = LauncherState()
+        s.place(a, Slot.Home(0), 2)
+        s.pending.addAll(listOf(b, c))
+        assertTrue(s.flushPending(2))
+        assertEquals(mapOf(0 to a, 1 to b), s.home)
+        assertNull(s.locate(c))
+    }
+
+    @Test fun oldDockIsMigratedToHome() {
+        // Ancien format : 4 lignes, une par emplacement du dock, vides si libres.
+        val r = LauncherState().apply { decode("0\t$a", "$b\n\n$c\n", null, null) }
+        assertEquals(listOf(b, c), r.pending)
+        r.flushPending(cap)
+        assertEquals(mapOf(0 to a, 1 to b, 2 to c), r.home)
+    }
+
+    @Test fun removeClearsHome() {
         val s = LauncherState()
         s.place(a, Slot.Home(4), cap)
         s.remove(a)
@@ -130,11 +129,11 @@ class LauncherStateTest {
     @Test fun forgetPackageRemovesEveryActivityOfIt() {
         val s = LauncherState()
         s.place(a, Slot.Home(0), cap); s.place(c, Slot.Home(1), cap)
-        s.place(c2, Slot.Dock(1), cap); s.place(b, Slot.Dock(0), cap)
+        s.pending.addAll(listOf(c2, b))
         s.rename(c, "Truc"); s.hide(c2); s.hide(b)
         s.forgetPackage("com.c")
         assertEquals(mapOf(0 to a), s.home)
-        assertArrayEquals(arrayOf(b, null, null, null), s.dock)
+        assertEquals(listOf(b), s.pending)
         assertTrue(s.renames.isEmpty())
         assertEquals(setOf(b), s.hidden)
     }
@@ -142,25 +141,27 @@ class LauncherStateTest {
     @Test fun serializationRoundTrip() {
         val s = LauncherState()
         s.place(b, Slot.Home(6), cap); s.place(a, Slot.Home(0), cap)
-        s.place(c, Slot.Dock(3), cap)
+        s.pending.add(c)
         s.rename(b, "Mon B"); s.hide(c2)
         val r = roundTrip(s)
         assertEquals(s.home, r.home)
-        assertArrayEquals(s.dock, r.dock)
+        assertEquals(s.pending, r.pending)
         assertEquals(s.renames, r.renames)
         assertEquals(s.hidden, r.hidden)
     }
 
     @Test fun legacyFavoritesBecomeFirstCells() {
         val r = LauncherState().apply { decode(null, "\n$c\n\n", null, null, legacyFavorites = "$a\n$b\n$c") }
-        // c est dans le dock : il n'est pas dupliqué sur l'accueil
-        assertEquals(mapOf(0 to a, 1 to b), r.home)
+        assertEquals(mapOf(0 to a, 1 to b, 2 to c), r.home)
+        // c était aussi dans l'ancien dock : il n'est pas dupliqué sur l'accueil
+        r.flushPending(cap)
+        assertEquals(mapOf(0 to a, 1 to b, 2 to c), r.home)
     }
 
     @Test fun decodeEmptyGivesEmptyState() {
         val r = LauncherState().apply { decode(null, null, null, null) }
         assertTrue(r.home.isEmpty())
-        assertArrayEquals(arrayOfNulls<String>(4), r.dock)
+        assertTrue(r.pending.isEmpty())
     }
 }
 
@@ -185,16 +186,16 @@ class FolderTest {
         assertEquals("Dossier", s.folders[id]!!.name)
     }
 
-    @Test fun dropOnFolderAddsAppFromDrawerOrDock() {
+    @Test fun dropOnFolderAddsAppFromDrawerOrHome() {
         val s = LauncherState()
         s.place(a, Slot.Home(0), cap); s.place(b, Slot.Home(1), cap)
         s.combine(b, 0, cap)
         val id = folderAt(s, 0)
         s.place(c, Slot.Home(0), cap) // c vient du tiroir, lâchée sur le dossier
-        s.place(d, Slot.Dock(0), cap)
-        s.combine(d, 0, cap) // depuis le dock
+        s.place(d, Slot.Home(4), cap)
+        s.combine(d, 0, cap) // depuis l'accueil
         assertEquals(listOf(a, b, c, d), s.folders[id]!!.apps)
-        assertNull(s.dock[0])
+        assertNull(s.home[4])
     }
 
     @Test fun takingAppsOutDissolvesFolderWithOneLeft() {
@@ -249,15 +250,6 @@ class FolderTest {
         assertTrue(s.folders.isEmpty())
     }
 
-    @Test fun folderCannotGoInDockAndAppCannotBeTwice() {
-        val s = LauncherState()
-        s.place(a, Slot.Home(0), cap); s.place(b, Slot.Home(1), cap)
-        s.combine(b, 0, cap)
-        s.place(b, Slot.Dock(2), cap) // sort du dossier vers le dock → le dossier redevient a
-        assertEquals(b, s.dock[2])
-        assertEquals(mapOf(0 to a), s.home)
-    }
-
     @Test fun foldersRoundTripAndRename() {
         val s = LauncherState()
         s.place(a, Slot.Home(0), cap); s.place(b, Slot.Home(1), cap); s.place(c, Slot.Home(2), cap)
@@ -265,7 +257,7 @@ class FolderTest {
         val id = folderAt(s, 0)
         s.renameFolder(id, " Outils\t")
         val r = LauncherState().apply {
-            decode(s.encodeHome(), s.encodeDock(), null, null, folders = s.encodeFolders())
+            decode(s.encodeHome(), null, null, null, folders = s.encodeFolders())
         }
         assertEquals("Outils", r.folders[id]!!.name)
         assertEquals(listOf(a, b, c), r.folders[id]!!.apps)
@@ -278,9 +270,9 @@ class FolderTest {
         val r = LauncherState().apply {
             decode("0\tfolder:1\n1\tfolder:9\n2\t$a", "$d\n\n\n", null, null, folders = "1\tX\t$a,$b,$b,$c,$d\n2\tY\t$c")
         }
-        // dossier 9 inexistant retiré ; dossier 2 non référencé supprimé ; a (accueil) et d (dock) sortis du dossier 1
+        // dossier 9 inexistant retiré ; dossier 2 non référencé supprimé ; a (accueil) et doublon de b sortis du dossier 1
         assertEquals(setOf("1"), r.folders.keys)
-        assertEquals(listOf(b, c), r.folders["1"]!!.apps)
+        assertEquals(listOf(b, c, d), r.folders["1"]!!.apps)
         assertEquals(mapOf(0 to "folder:1", 2 to a), r.home)
     }
 }

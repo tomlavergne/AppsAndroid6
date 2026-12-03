@@ -29,7 +29,6 @@ import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.view.WindowManager
 import android.view.animation.DecelerateInterpolator
-import android.widget.ImageView
 import android.widget.Toast
 import androidx.activity.addCallback
 import androidx.appcompat.app.AppCompatActivity
@@ -47,7 +46,6 @@ import fr.epure.launcher.data.AppSearch
 import fr.epure.launcher.data.Folder
 import fr.epure.launcher.data.LauncherState
 import fr.epure.launcher.data.Prefs
-import fr.epure.launcher.data.Slot
 import fr.epure.launcher.databinding.ActivityHomeBinding
 import fr.epure.launcher.ui.AppAdapter
 import fr.epure.launcher.ui.AppMenu
@@ -67,7 +65,6 @@ class HomeActivity : AppCompatActivity() {
     private lateinit var repo: AppRepository
     private lateinit var launcherApps: LauncherApps
     private lateinit var drawerAdapter: AppAdapter
-    private lateinit var dockViews: List<ImageView>
     private lateinit var gestures: GestureDetector
     private lateinit var menu: AppMenu
     private lateinit var drag: DragController
@@ -108,8 +105,7 @@ class HomeActivity : AppCompatActivity() {
         launcherApps = getSystemService(LauncherApps::class.java)
         menu = AppMenu(this)
 
-        setupDock()
-        drag = DragController(this, b, dockViews).also { it.attach() }
+        drag = DragController(this, b).also { it.attach() }
         setupHome()
         setupDrawer()
         setupFolderPanel()
@@ -180,16 +176,17 @@ class HomeActivity : AppCompatActivity() {
             val first = !state.initialized
             val large = state.largeIcons
             val px = iconPx()
-            val (list, dock) = withContext(Dispatchers.Default) {
+            val (list, defaults) = withContext(Dispatchers.Default) {
                 val l = repo.loadAll(px)
-                l to (if (first) repo.defaultDock(l) else null)
+                l to (if (first) repo.defaultApps(l) else null)
             }
             apps = list
             byKey = list.associateBy { it.key }
             loadedLarge = large
             folderIcons.clear()
-            if (dock != null) {
-                dock.forEachIndexed { i, key -> if (key != null) state.place(key, Slot.Dock(i), homeCapacity) }
+            if (defaults != null) {
+                // Posées par render() dès que la grille est mesurée.
+                state.pending.addAll(defaults)
                 state.initialized = true
                 save()
             }
@@ -226,14 +223,16 @@ class HomeActivity : AppCompatActivity() {
             window.clearFlags(WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER)
             window.setBackgroundDrawable(ColorDrawable(color))
             b.root.background = null
+            b.bottomScrim.isVisible = false
         } else {
             window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER)
             window.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
             b.root.setBackgroundResource(R.color.veil)
+            b.bottomScrim.isVisible = true
         }
     }
 
-    /** Redessine accueil, dock et tiroir à partir de [state] et de la liste des apps. */
+    /** Redessine accueil et tiroir à partir de [state] et de la liste des apps. */
     fun render() {
         applyBackground()
         applyDisplaySettings()
@@ -241,7 +240,11 @@ class HomeActivity : AppCompatActivity() {
         (b.drawerList.layoutManager as GridLayoutManager).spanCount = state.columns
 
         val capacity = homeCapacity
-        if (capacity > 0 && state.fitToCapacity(capacity)) save()
+        if (capacity > 0) {
+            val fitted = state.fitToCapacity(capacity)
+            val flushed = state.flushPending(capacity)
+            if (fitted || flushed) save()
+        }
         b.grid.cells.forEachIndexed { i, cell ->
             val v = cell.root
             val value = state.home[i]
@@ -280,23 +283,6 @@ class HomeActivity : AppCompatActivity() {
         }
 
         refreshDrawer()
-
-        dockViews.forEachIndexed { i, v ->
-            val app = state.dock[i]?.let { byKey[it] }
-            if (app != null) {
-                v.setImageBitmap(app.icon)
-                v.contentDescription = labelOf(app)
-                v.setOnClickListener { launch(app, v) }
-                v.setOnLongClickListener { drag.start(app, v, AppMenu.Where.DOCK); true }
-            } else {
-                v.setImageDrawable(null)
-                v.contentDescription = null
-                v.setOnClickListener(null)
-                v.setOnLongClickListener(null)
-                v.isClickable = false
-                v.isLongClickable = false
-            }
-        }
     }
 
     // ------------------------------------------------------------------ vues
@@ -383,7 +369,7 @@ class HomeActivity : AppCompatActivity() {
     }
 
     /**
-     * Grandes icônes / noms : appliqués à la grille, au tiroir, au dossier et au dock. Les bitmaps
+     * Grandes icônes / noms : appliqués à la grille, au tiroir et au dossier. Les bitmaps
      * sont redessinés à la nouvelle taille (rechargement) pour rester nets.
      */
     private fun applyDisplaySettings() {
@@ -396,10 +382,6 @@ class HomeActivity : AppCompatActivity() {
                 a.iconPx = px
                 a.largeText = large
             }
-            val slot = dp(if (large) 72 else 60)
-            dockViews.forEach { v -> v.layoutParams = v.layoutParams.apply { height = slot } }
-            b.allApps.layoutParams = b.allApps.layoutParams.apply { height = slot }
-            b.dock.layoutParams = b.dock.layoutParams.apply { height = dp(if (large) 96 else 84) }
         }
         if (loadedLarge != null && loadedLarge != large) {
             loadedLarge = large
@@ -463,22 +445,28 @@ class HomeActivity : AppCompatActivity() {
         b.drawerList.setItemViewCacheSize(24)
     }
 
-    private fun setupDock() {
-        dockViews = listOf(b.dock0, b.dock1, b.dock2, b.dock3)
-        b.allApps.setOnClickListener { openDrawer() }
-    }
-
     // ------------------------------------------------------------------ gestes
 
     private fun setupGestures() {
         val density = resources.displayMetrics.density
         val minDistance = 56 * density
         val minVelocity = 500 * density
+        val notificationDistance = 32 * density
         gestures = GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
             override fun onDown(e: MotionEvent) = true
 
+            // Volet des notifications : ouvert pendant le glissement, sans attendre le lever du doigt.
+            override fun onScroll(e1: MotionEvent?, e2: MotionEvent, dx: Float, dy: Float): Boolean {
+                if (e1 == null || swipeHandled || drawerOpen || popup != null || openFolderId != null) return false
+                val down = e2.rawY - e1.rawY
+                if (down < notificationDistance || down < abs(e2.rawX - e1.rawX) * 1.5f) return false
+                swipeHandled = true
+                expandNotifications()
+                return true
+            }
+
             override fun onFling(e1: MotionEvent?, e2: MotionEvent, vx: Float, vy: Float): Boolean {
-                if (e1 == null || popup != null || openFolderId != null) return false
+                if (e1 == null || swipeHandled || popup != null || openFolderId != null) return false
                 val dy = e2.rawY - e1.rawY
                 if (abs(dy) < minDistance || abs(vy) < minVelocity || abs(vy) < abs(vx) * 1.5f) return false
                 if (drawerOpen) {
@@ -500,10 +488,14 @@ class HomeActivity : AppCompatActivity() {
         })
     }
 
+    /** Vrai quand le geste en cours a déjà ouvert le volet des notifications. */
+    private var swipeHandled = false
+
     /** Position d'un appui long sur le fond, en attente du lever du doigt. */
     private var pendingMenuAt: FloatArray? = null
 
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        if (ev.actionMasked == MotionEvent.ACTION_DOWN) swipeHandled = false
         gestures.onTouchEvent(ev)
         val handled = super.dispatchTouchEvent(ev)
         when (ev.actionMasked) {
@@ -517,11 +509,9 @@ class HomeActivity : AppCompatActivity() {
         return handled
     }
 
-    /** Vrai si le doigt est sur une icône, ou le dock (ils ont leur propre appui long). */
+    /** Vrai si le doigt est sur une icône (elle a son propre appui long). */
     private fun hitsInteractive(e: MotionEvent): Boolean {
-        val views = sequenceOf<View>(b.allApps) +
-            dockViews.asSequence().filter { it.isLongClickable } +
-            b.grid.cells.asSequence().map { it.root }.filter { it.tag != null }
+        val views = b.grid.cells.asSequence().map { it.root }.filter { it.tag != null }
         val loc = IntArray(2)
         return views.any { v ->
             v.getLocationOnScreen(loc)

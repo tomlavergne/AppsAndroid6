@@ -12,6 +12,7 @@ import android.os.Process
 import android.provider.MediaStore
 import android.provider.Telephony
 import androidx.core.graphics.createBitmap
+import fr.epure.launcher.R
 
 /**
  * Liste des apps installées (via LauncherApps), icônes rendues une fois pour toutes
@@ -31,13 +32,16 @@ class AppRepository(private val context: Context) {
                 AppEntry(
                     component = info.componentName,
                     originalLabel = info.label?.toString()?.trim().orEmpty().ifEmpty { info.componentName.packageName },
-                    icon = render(info.getBadgedIcon(density), iconPx),
+                    icon = render(iconOverride(info.componentName.packageName) ?: info.getBadgedIcon(density), iconPx),
                     isSystem = info.applicationInfo.flags and ApplicationInfo.FLAG_SYSTEM != 0,
                 )
             }
             .sortedBy { it.originalLabel.lowercase() }
             .toList()
     }
+
+    /** Icône redessinée dans le style des autres apps (disque noir, motif blanc), ou null. */
+    private fun iconOverride(pkg: String) = ICON_OVERRIDES[pkg]?.let { context.getDrawable(it) }
 
     private fun render(d: android.graphics.drawable.Drawable, iconPx: Int): Bitmap {
         val bmp = createBitmap(iconPx, iconPx)
@@ -46,8 +50,8 @@ class AppRepository(private val context: Context) {
         return bmp
     }
 
-    /** Dock du premier lancement : téléphone, messages, appareil photo, navigateur (apps par défaut). */
-    fun defaultDock(apps: List<AppEntry>): List<String?> {
+    /** Apps posées sur l'accueil au premier lancement : téléphone, messages, appareil photo, navigateur (apps par défaut). */
+    fun defaultApps(apps: List<AppEntry>): List<String> {
         val pm = context.packageManager
         fun pkgFor(intent: Intent): String? {
             val r = pm.resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName
@@ -63,6 +67,16 @@ class AppRepository(private val context: Context) {
             pkgFor(Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA)),
             pkgFor(Intent(Intent.ACTION_VIEW, Uri.parse("http://example.com"))),
         )
-        return pkgs.map { p -> p?.let { apps.firstOrNull { a -> a.pkg == it }?.key } }
+        return pkgs.mapNotNull { p -> p?.let { apps.firstOrNull { a -> a.pkg == it }?.key } }.distinct()
+    }
+
+    private companion object {
+        /** Paquet → icône de remplacement. */
+        val ICON_OVERRIDES = mapOf(
+            "com.whatsapp" to R.drawable.icon_whatsapp,
+            "com.android.settings" to R.drawable.icon_settings,
+            "org.codeaurora.snapcam" to R.drawable.icon_camera, // appareil photo du Trekker-M1 Core
+            "com.android.camera2" to R.drawable.icon_camera, // appareil photo AOSP
+        )
     }
 }

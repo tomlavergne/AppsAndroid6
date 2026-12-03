@@ -39,34 +39,15 @@
                 android:textSize="14sp"
                 android:visibility="gone" />
         </FrameLayout>
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:layout_marginStart="@dimen/side"
-            android:layout_marginEnd="@dimen/side"
-            android:background="@color/divider" />
-
-        <LinearLayout
-            android:id="@+id/dock"
-            android:layout_width="match_parent"
-            android:layout_height="84dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingStart="8dp"
-            android:paddingEnd="8dp">
-
-            <ImageView android:id="@+id/dock0" style="@style/DockSlot" />
-            <ImageView android:id="@+id/dock1" style="@style/DockSlot" />
-            <ImageView android:id="@+id/allApps" style="@style/DockSlot"
-                android:contentDescription="@string/all_apps"
-                android:padding="14dp"
-                android:alpha="0.85"
-                android:src="@drawable/ic_apps" />
-            <ImageView android:id="@+id/dock2" style="@style/DockSlot" />
-            <ImageView android:id="@+id/dock3" style="@style/DockSlot" />
-        </LinearLayout>
     </LinearLayout>
+
+    <!-- Bas de l'écran assombri, seulement sur le fond d'écran Android (masqué en couleur unie) -->
+    <View
+        android:id="@+id/bottomScrim"
+        android:layout_width="match_parent"
+        android:layout_height="24dp"
+        android:layout_gravity="bottom"
+        android:background="@drawable/bg_bottom_scrim" />
 
     <!-- ===== Tiroir ===== -->
     <LinearLayout

@@ -6,13 +6,10 @@ import android.graphics.Canvas
 import android.graphics.Point
 import android.graphics.Rect
 import android.graphics.RectF
-import android.graphics.drawable.Drawable
-import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.view.DragEvent
 import android.view.HapticFeedbackConstants
 import android.view.View
-import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.view.isVisible
 import fr.epure.launcher.HomeActivity
@@ -23,15 +20,14 @@ import fr.epure.launcher.databinding.ActivityHomeBinding
 import kotlin.math.hypot
 
 /**
- * Glisser-déposer des apps et des dossiers : accueil ↔ accueil, accueil ↔ dock, dock ↔ dock,
- * tiroir ou dossier → accueil / dock / dossier, et vers la barre « Retirer / Désinstaller ».
+ * Glisser-déposer des apps et des dossiers : accueil ↔ accueil, tiroir ou dossier → accueil / dossier,
+ * et vers la barre « Retirer / Désinstaller ».
  * Une app lâchée au centre d'une autre app de l'accueil crée un dossier ; lâchée sur un dossier,
  * elle y entre. L'appui long soulève l'icône ; relâchée sans avoir bougé, elle ouvre le menu.
  */
 class DragController(
     private val home: HomeActivity,
     private val b: ActivityHomeBinding,
-    private val dockViews: List<ImageView>,
 ) {
     /** Ce qui est en train d'être déplacé : une app, ou un dossier de l'accueil ([folderId]). */
     private class Drag(val app: AppEntry?, val folderId: String?, val source: View, val where: AppMenu.Where) {
@@ -50,21 +46,14 @@ class DragController(
 
     private val density = home.resources.displayMetrics.density
     private val moveThreshold = 14 * density
-    private var dockBackgrounds: List<Drawable?> = emptyList()
-    private val dockHighlight = GradientDrawable().apply {
-        cornerRadius = 16 * density
-        setColor(0x2EFFFFFF)
-    }
-    private var highlightedDock = -1
     private var highlightedZone: TextView? = null
     private val tmp = RectF()
 
     fun attach() {
-        dockBackgrounds = dockViews.map { it.background }
         b.root.setOnDragListener { _, e -> onDrag(e) }
     }
 
-    /** Démarre le glisser d'une app depuis sa vue (case, dock, tiroir ou dossier ouvert). */
+    /** Démarre le glisser d'une app depuis sa vue (case, tiroir ou dossier ouvert). */
     fun start(app: AppEntry, view: View, where: AppMenu.Where) =
         startDrag(Drag(app, null, view, where), app.key, app.icon)
 
@@ -181,9 +170,6 @@ class DragController(
             if (b.dropRemove.isVisible && contains(b.dropRemove, x, y)) return Target.Remove
             if (b.dropUninstall.isVisible && contains(b.dropUninstall, x, y)) return Target.Uninstall
         }
-        if (drag.folderId == null) {
-            dockViews.forEachIndexed { i, v -> if (contains(v, x, y)) return Target.Place(Slot.Dock(i)) }
-        }
         if (b.drawer.isVisible || b.folderPanel.isVisible) return null
         val r = rectOf(b.grid)
         if (!r.contains(x.toInt(), y.toInt())) return null
@@ -210,13 +196,6 @@ class DragController(
             is Target.Combine -> b.grid.setHighlight(t.cell, ring = true)
             is Target.Place -> b.grid.setHighlight((t.slot as? Slot.Home)?.cell ?: -1)
             else -> b.grid.setHighlight(-1)
-        }
-
-        val dock = ((t as? Target.Place)?.slot as? Slot.Dock)?.index ?: -1
-        if (dock != highlightedDock) {
-            if (highlightedDock >= 0) dockViews[highlightedDock].background = dockBackgrounds[highlightedDock]
-            if (dock >= 0) dockViews[dock].background = dockHighlight
-            highlightedDock = dock
         }
 
         val zone = when (t) {

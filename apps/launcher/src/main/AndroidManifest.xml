@@ -6,7 +6,7 @@
     <!-- Bouton « Désinstaller » du menu (Android 9+). -->
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
 
-    <!-- Android 11+ : voir les apps lançables et les apps par défaut du dock. -->
+    <!-- Android 11+ : voir les apps lançables et les apps par défaut posées sur l'accueil au premier lancement. -->
     <queries>
         <intent>
             <action android:name="android.intent.action.MAIN" />
