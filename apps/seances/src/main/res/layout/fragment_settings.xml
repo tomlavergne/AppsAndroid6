@@ -27,19 +27,7 @@
             android:orientation="vertical"
             android:paddingBottom="24dp">
 
-            <TextView style="@style/L.SettingsHeader" android:paddingTop="8dp" android:text="Apparence" />
-
-            <LinearLayout android:id="@+id/theme" style="@style/L.SettingsRow">
-                <TextView style="@style/L.SettingsTitle" android:text="Thème" />
-                <TextView android:id="@+id/themeValue" style="@style/L.SettingsSummary" />
-            </LinearLayout>
-
-            <LinearLayout android:id="@+id/accent" style="@style/L.SettingsRow">
-                <TextView style="@style/L.SettingsTitle" android:text="Couleur d'accent" />
-                <TextView android:id="@+id/accentValue" style="@style/L.SettingsSummary" />
-            </LinearLayout>
-
-            <TextView style="@style/L.SettingsHeader" android:text="Séance" />
+            <TextView style="@style/L.SettingsHeader" android:paddingTop="8dp" android:text="Séance" />
 
             <LinearLayout style="@style/L.SettingsRow" android:background="@null">
                 <TextView style="@style/L.SettingsTitle" android:text="Repos par défaut" />

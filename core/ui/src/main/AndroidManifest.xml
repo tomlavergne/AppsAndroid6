@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+        Accès entre apps de la suite : thème commun publié par Réglages (fr.reglages), écrans
+        partagés (réglages du Store). Permission « signature » : seules les apps signées avec la clé
+        de la suite y ont accès.
+    -->
+    <permission
+        android:name="fr.suite.permission.SUITE"
+        android:label="Accès entre apps de la suite"
+        android:protectionLevel="signature" />
+    <uses-permission android:name="fr.suite.permission.SUITE" />
+
+    <queries>
+        <package android:name="fr.reglages" />
+    </queries>
+</manifest>

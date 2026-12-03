@@ -19,6 +19,24 @@ class LauncherStateTest {
         decode(s.encodeHome(), s.encodePending(), s.encodeRenames(), s.encodeHidden())
     }
 
+    @Test fun settingsReplacedBySuiteSettings() {
+        val s = LauncherState()
+        s.place("com.android.settings/.Settings", Slot.Home(3), cap)
+        val reg = "fr.reglages/.MainActivity"
+        assertTrue(s.replacePackage("com.android.settings", reg))
+        assertEquals(mapOf(3 to reg), s.home)
+        assertFalse(s.replacePackage("com.android.settings", reg))
+    }
+
+    @Test fun settingsRemovedWhenSuiteSettingsAlreadyPlaced() {
+        val s = LauncherState()
+        val reg = "fr.reglages/.MainActivity"
+        s.place(reg, Slot.Home(0), cap)
+        s.place("com.android.settings/.Settings", Slot.Home(5), cap)
+        assertTrue(s.replacePackage("com.android.settings", reg))
+        assertEquals(mapOf(0 to reg), s.home)
+    }
+
     @Test fun addToHomeFillsFirstFreeCellOnce() {
         val s = LauncherState()
         s.place(a, Slot.Home(0), cap)

@@ -1,9 +1,6 @@
 package fr.seances.ui
 
 import android.os.Bundle
-import android.text.SpannableString
-import android.text.style.ForegroundColorSpan
-import android.text.style.RelativeSizeSpan
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -19,7 +16,6 @@ import fr.seances.MainActivity
 import fr.seances.data.Backup
 import fr.seances.databinding.FragmentSettingsBinding
 import fr.seances.stats.Fmt
-import fr.suite.core.ui.Accent
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -33,7 +29,6 @@ class SettingsFragment : Fragment(), MainActivity.Tab {
     private val app get() = App.instance
     private val prefs get() = app.prefs
     private val main get() = requireActivity() as MainActivity
-    private val themes = arrayOf("Sombre", "Clair", "Selon le système")
     private val steps = listOf(2.5, 1.25, 1.0, 0.5)
 
     private val exportTo = registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
@@ -86,34 +81,6 @@ class SettingsFragment : Fragment(), MainActivity.Tab {
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        b.themeValue.text = themes[prefs.theme.coerceIn(0, 2)]
-        b.theme.setOnClickListener {
-            MaterialAlertDialogBuilder(requireContext())
-                .setTitle("Thème")
-                .setSingleChoiceItems(themes, prefs.theme) { d, i ->
-                    d.dismiss()
-                    if (i != prefs.theme) { prefs.theme = i; prefs.applyTheme() }
-                }
-                .show()
-        }
-        val accent = Accent.of(prefs.accent)
-        b.accentValue.text = accent.label
-        b.accent.setOnClickListener {
-            val ctx = requireContext()
-            val items = Accent.all.map { a ->
-                SpannableString("●  ${a.label}").apply {
-                    setSpan(ForegroundColorSpan(ctx.getColor(a.color)), 0, 1, 0)
-                    setSpan(RelativeSizeSpan(1.4f), 0, 1, 0)
-                }
-            }.toTypedArray<CharSequence>()
-            MaterialAlertDialogBuilder(ctx)
-                .setTitle("Couleur d'accent")
-                .setSingleChoiceItems(items, Accent.all.indexOf(accent)) { d, i ->
-                    d.dismiss()
-                    if (Accent.all[i].key != prefs.accent) { prefs.accent = Accent.all[i].key; requireActivity().recreate() }
-                }
-                .show()
-        }
 
         b.rest.value = (prefs.defaultRest / 15 * 15).coerceIn(15, 300).toFloat()
         b.restValue.text = Fmt.duration(prefs.defaultRest) + " entre deux séries (réglable aussi par exercice)"

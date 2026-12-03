@@ -14,6 +14,7 @@ class App : Application() {
         val prefs = fr.spotmarine.data.Prefs(this)
         fr.spotmarine.util.Units.wind = prefs.windUnit
         fr.suite.core.ui.Theme.apply(prefs.theme)
+        fr.suite.core.ui.SuiteTheme.follow(this) { fr.suite.core.ui.Theme.apply(prefs.theme) }
         Configuration.getInstance().apply {
             userAgentValue = BuildConfig.APPLICATION_ID
             osmdroidBasePath = File(cacheDir, "osmdroid")

@@ -266,6 +266,35 @@ class LauncherState {
         hidden.remove(key)
     }
 
+    /**
+     * Remplace partout (accueil, dossiers) les apps du paquet [pkg] par [key] : les Paramètres
+     * d'Android deviennent Réglages. Renvoie true si l'état a changé.
+     */
+    fun replacePackage(pkg: String, key: String): Boolean {
+        fun owned(k: String?) = k != null && k.substringBefore('/') == pkg
+        var changed = false
+        var placed = locate(key) != null
+        for ((cell, value) in home.toList()) {
+            if (!owned(value)) continue
+            if (placed) home.remove(cell) else { home[cell] = key; placed = true }
+            changed = true
+        }
+        for (id in folders.keys.toList()) {
+            val apps = folders[id]!!.apps
+            for (i in apps.indices.reversed()) {
+                if (!owned(apps[i])) continue
+                if (placed) apps.removeAt(i) else { apps[i] = key; placed = true }
+                changed = true
+            }
+            cleanupFolder(id)
+        }
+        if (pending.removeAll { owned(it) }) {
+            if (!placed && key !in pending) pending.add(key)
+            changed = true
+        }
+        return changed
+    }
+
     /** Oublie tout ce qui concerne un paquet désinstallé. */
     fun forgetPackage(pkg: String) {
         fun owned(key: String?) = key != null && key.substringBefore('/') == pkg

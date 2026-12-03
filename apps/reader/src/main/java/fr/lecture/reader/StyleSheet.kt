@@ -24,17 +24,6 @@ class StyleSheet : BottomSheetDialogFragment() {
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        val themeIds = listOf(R.id.themeDark, R.id.themeLight, R.id.themeSystem)
-        b.theme.check(themeIds.getOrElse(prefs.theme) { R.id.themeDark })
-        b.theme.addOnButtonCheckedListener { _, id, checked ->
-            val i = themeIds.indexOf(id)
-            if (checked && i != prefs.theme) {
-                prefs.theme = i
-                dismiss()
-                prefs.applyTheme() // recrée le lecteur, qui reprend à la même page
-            }
-        }
-
         b.mode.check(if (prefs.paged) R.id.modePaged else R.id.modeScroll)
         b.mode.addOnButtonCheckedListener { _, id, checked ->
             if (checked && (id == R.id.modePaged) != prefs.paged) {

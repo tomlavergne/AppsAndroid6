@@ -13,6 +13,8 @@
             <category android:name="android.intent.category.LAUNCHER" />
         </intent>
         <intent><action android:name="android.intent.action.DIAL" /></intent>
+        <!-- Réglages de la suite, à la place des Paramètres d'Android -->
+        <package android:name="fr.reglages" />
         <intent>
             <action android:name="android.intent.action.SENDTO" />
             <data android:scheme="smsto" />

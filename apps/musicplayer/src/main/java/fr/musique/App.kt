@@ -19,6 +19,7 @@ class App : Application() {
         instance = this
         prefs = Prefs(this)
         prefs.applyTheme()
+        fr.suite.core.ui.SuiteTheme.follow(this) { prefs.applyTheme() }
         library = LibraryRepository(this)
         userData = UserData(this)
         tagEditor = TagEditor(this)

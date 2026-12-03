@@ -5,6 +5,7 @@ import fr.spotmarine.alerts.AlertRule
 import org.json.JSONArray
 
 class Prefs(context: Context) {
+    private val app = context.applicationContext
     private val sp = context.applicationContext.getSharedPreferences("vigie", Context.MODE_PRIVATE)
 
     var favorites: List<Spot>
@@ -44,16 +45,13 @@ class Prefs(context: Context) {
     var mapZoom: Double
         get() = sp.getFloat("map_zoom", 6.9f).toDouble()
         set(v) = sp.edit().putFloat("map_zoom", v.toFloat()).apply()
-    /** Apparence : sombre (défaut), clair ou selon Android. */
-    var theme: fr.suite.core.ui.ThemeMode
-        get() = runCatching { fr.suite.core.ui.ThemeMode.valueOf(sp.getString("theme", "DARK")!!) }
-            .getOrDefault(fr.suite.core.ui.ThemeMode.DARK)
-        set(v) = sp.edit().putString("theme", v.name).apply()
+    /** Thème de la suite, réglé dans l'app Réglages. */
+    val theme: fr.suite.core.ui.ThemeMode
+        get() = fr.suite.core.ui.SuiteTheme.themeMode(app)
 
-    /** Couleur d'accent (clé de core.ui.Accent) ; cyan par défaut, la couleur d'origine de Previ. */
-    var accent: String
-        get() = sp.getString("accent", "cyan")!!
-        set(v) = sp.edit().putString("accent", v).apply()
+    /** Couleur d'accent de la suite, réglée dans l'app Réglages (clé de core.ui.Accent). */
+    val accent: String
+        get() = fr.suite.core.ui.SuiteTheme.accent(app)
 
     /** Unité d'affichage du vent. */
     var windUnit: fr.spotmarine.util.WindUnit

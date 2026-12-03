@@ -10,17 +10,17 @@ Depuis la racine du dépôt AndroidSuite :
 export JAVA_HOME=/opt/homebrew/opt/openjdk@21
 ./gradlew :apps:launcher:assembleRelease            # APK unique, ~1,7 Mo
 adb install -r apps/launcher/build/outputs/apk/release/launcher-release.apk
-./gradlew :apps:launcher:testDebugUnitTest          # placement, échanges, dossiers, recherche, dock, colonnes, sérialisation
+./gradlew :apps:launcher:testDebugUnitTest          # placement, échanges, dossiers, recherche, colonnes, sérialisation
 ```
 
-Le build release est signé avec la clé debug, ce qui permet de l'installer directement. Après l'installation, appuyer sur le bouton Accueil, choisir « Épure » puis « Toujours ».
+Le build release est signé avec la clé de production de la suite, comme les autres apps : il s'installe et se met à jour par le Store. Après l'installation, appuyer sur le bouton Accueil, choisir « Épure » puis « Toujours ».
 
 Pour revenir au launcher d'origine : Paramètres → Applications → Épure → « Effacer les valeurs par défaut », ou désinstaller Épure.
 
 ## Accueil
 
-- **Grille** : 4 colonnes (5 en option), juste sous la barre d'état. Le nombre de rangées s'adapte à la hauteur de l'écran (5 sur le Trekker-M1 Core). Chaque app a sa case, et des cases peuvent rester vides. Il n'y a ni horloge ni date : la barre d'état affiche déjà l'heure et la batterie.
-- **Dock** : 4 emplacements, avec le bouton ⋮⋮⋮ du tiroir au centre. Au premier lancement, il est rempli avec les apps par défaut : téléphone, SMS, appareil photo et navigateur.
+- **Grille** : 4 colonnes (5 en option), de la barre d'état jusqu'en bas de l'écran. Le nombre de rangées s'adapte à la hauteur de l'écran (5 sur le Trekker-M1 Core). Chaque app a sa case, et des cases peuvent rester vides. Il n'y a ni horloge ni date : la barre d'état affiche déjà l'heure et la batterie.
+- **Pas de dock ni de bouton de tiroir** : le tiroir s'ouvre uniquement en glissant vers le haut. Au premier lancement, les apps par défaut (téléphone, SMS, appareil photo, navigateur) sont posées dans les premières cases ; celles de l'ancien dock y sont aussi déplacées à la mise à jour.
 - **Fond** (appui long sur le fond → « Fond… ») : le fond d'écran Android sous un voile sombre (`res/values/colors.xml` → `veil`), ou une couleur unie parmi 9 teintes sombres (liste `BACKGROUNDS` dans `ui/AppMenu.kt`), dont le **noir absolu** (#000000, pixels éteints sur un écran AMOLED). Avec une couleur unie, le fond d'écran Android n'est plus du tout dessiné, ce qui économise de la mémoire.
 
 ## Gestes
@@ -28,11 +28,11 @@ Pour revenir au launcher d'origine : Paramètres → Applications → Épure →
 | Geste | Action |
 |---|---|
 | Glisser vers le haut | Tiroir de toutes les apps (ordre alphabétique, avec recherche) |
-| Glisser vers le bas | Volet des notifications |
+| Glisser vers le bas | Volet des notifications (il descend dès que le doigt a parcouru ~1 cm, sans attendre qu'on le lève) |
 | Glisser vers le bas en haut du tiroir, Retour ou Accueil | Ferme le tiroir |
 | Appui long sur une app, puis glisser | Déplace l'app (voir ci-dessous) |
-| Appui long sur une app, relâcher sans bouger | Menu : accueil +/−, dock (emplacement 1 à 4), renommer, masquer du tiroir, infos, désinstaller |
-| Appui long sur le fond (le menu s'ouvre au lever du doigt) | Fond (fond d'écran ou couleur), apps masquées, 4/5 colonnes, grandes icônes, noms sous les icônes, Paramètres Android |
+| Appui long sur une app, relâcher sans bouger | Menu : accueil +/−, renommer, masquer du tiroir, infos, désinstaller |
+| Appui long sur le fond (le menu s'ouvre au lever du doigt) | Fond (fond d'écran ou couleur), apps masquées, 4/5 colonnes, grandes icônes, noms sous les icônes, Réglages |
 
 ## Tiroir et recherche
 
@@ -44,7 +44,7 @@ Pour revenir au launcher d'origine : Paramètres → Applications → Épure →
 ## Réglages d'affichage
 
 Ils sont dans le menu de l'appui long sur le fond :
-- **Grandes icônes** (mode gants) : icônes de 60 dp au lieu de 48, sur l'accueil, dans le dock (plus haut), le tiroir et les dossiers. Les cases sont plus grandes, donc il y a moins de rangées ; les icônes sont redessinées à la bonne taille pour rester nettes.
+- **Grandes icônes** (mode gants) : icônes de 60 dp au lieu de 48, sur l'accueil, dans le tiroir et les dossiers. Les cases sont plus grandes, donc il y a moins de rangées ; les icônes sont redessinées à la bonne taille pour rester nettes.
 - **Noms sous les icônes** : décocher pour un accueil sans texte, avec des cases plus basses et donc plus de rangées. Le tiroir et les dossiers gardent toujours les noms.
 
 Les apps qui ne rentrent plus après un changement de taille sont replacées dans les premières cases libres.
@@ -53,26 +53,30 @@ Les apps qui ne rentrent plus après un changement de taille sont replacées dan
 
 L'appui long soulève l'icône, qu'on peut alors faire glisser :
 - **Sur l'accueil** : vers n'importe quelle case. Lâchée sur le bord d'une case occupée, les deux apps échangent leur place ; lâchée au centre d'une autre app, elle crée un dossier (voir ci-dessous).
-- **Accueil ↔ dock, et dans le dock** : même principe, avec échange si l'emplacement est occupé.
-- **Depuis le tiroir** : le tiroir se ferme dès qu'on bouge, et on dépose l'app sur une case ou dans le dock. Si la case est occupée, l'app qui s'y trouvait glisse vers la première case libre ; si c'est un emplacement du dock, l'app qui l'occupait retourne au tiroir.
-- **Barre du haut** : « Retirer » enlève l'app de l'accueil ou du dock (elle reste dans le tiroir) ; « Désinstaller » apparaît pour les apps non système.
+- **Depuis le tiroir** : le tiroir se ferme dès qu'on bouge, et on dépose l'app sur une case. Si la case est occupée, l'app qui s'y trouvait glisse vers la première case libre.
+- **Barre du haut** : « Retirer » enlève l'app de l'accueil (elle reste dans le tiroir) ; « Désinstaller » apparaît pour les apps non système.
 
 Une app n'occupe qu'un emplacement à la fois. La logique est dans `data/LauncherState.kt` (`place`), le geste dans `ui/DragController.kt` (glisser-déposer natif d'Android) et la grille dans `ui/HomeGrid.kt`.
 
 ## Dossiers
 
 - **Créer** : lâcher une app au centre d'une autre app de l'accueil. Un cercle autour de l'icône indique qu'on va créer un dossier ; ailleurs dans la case, les deux apps échangent leur place.
-- **Ajouter** : lâcher une app n'importe où sur un dossier, depuis l'accueil, le dock, le tiroir ou un autre dossier.
+- **Ajouter** : lâcher une app n'importe où sur un dossier, depuis l'accueil, le tiroir ou un autre dossier.
 - **Ouvrir** : toucher le dossier. Toucher le titre pour le renommer ; toucher à côté ou Retour pour fermer.
 - **Sortir une app** : dans le dossier ouvert, appui long sur l'app puis glisser ; le dossier se ferme et on dépose l'app où on veut. Un dossier réduit à une seule app redevient cette app.
 - **Menu du dossier** (appui long, relâcher sans bouger) : Renommer, Défaire le dossier (les apps reprennent sa case puis les premières cases libres), Supprimer le dossier (les apps restent dans le tiroir).
-- Un dossier se déplace sur l'accueil comme une app et peut être lâché sur « Retirer ». Le dock reste réservé aux apps.
+- Un dossier se déplace sur l'accueil comme une app et peut être lâché sur « Retirer ».
 
 ## Points techniques
 
 - Il n'y a qu'une seule activité (`HomeActivity`), ouverte en `singleTask` avec `stateNotNeeded` : si le système la tue, elle redémarre aussitôt.
 - La liste des apps vient de `LauncherApps`. Elle est chargée hors du fil principal, puis rechargée seulement quand une app est installée, mise à jour ou supprimée.
 - Les icônes sont rendues une seule fois en bitmap 48 dp.
+- WhatsApp, Paramètres et l'appareil photo ont une icône redessinée dans le style des autres apps (disque noir, motif blanc) : `res/drawable/icon_whatsapp.xml`, `icon_settings.xml` et `icon_camera.xml`. Pour en ajouter d'autres, compléter `ICON_OVERRIDES` dans `data/AppRepository.kt` (nom du paquet → icône).
 - Les choix sont rangés dans `data/LauncherState.kt` (pur Kotlin, testé) et enregistrés dans les SharedPreferences (`data/Prefs.kt`). Quand une app est désinstallée, tout ce qui la concerne est effacé.
 - Le volet des notifications s'ouvre avec `StatusBarManager.expandNotificationsPanel`, une API cachée appelée par réflexion. Elle demande la permission normale `EXPAND_STATUS_BAR`.
 - Mesuré sur le Trekker-M1 Core : environ 29 Mo de mémoire (PSS).
+
+## Thème de la suite
+
+Le thème et la couleur de toutes les apps se règlent dans l'app **Réglages** (`apps/reglages`). Épure reste sombre mais prend la couleur choisie. Quand Réglages est installé, il remplace les Paramètres d'Android dans le tiroir et sur l'accueil (même icône), et l'entrée « Réglages » du menu d'appui long l'ouvre ; les Paramètres d'Android s'ouvrent depuis Réglages.

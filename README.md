@@ -16,6 +16,7 @@ Apps Android à usage personnel, réunies dans un seul dépôt. Elles partagent 
 | Messages | [apps/messages](apps/messages) | App SMS et MMS par défaut (double SIM, envois programmés) |
 | Téléphone | [apps/phone](apps/phone) | App d'appel par défaut (journal, contacts, filtrage, double appel) |
 | Contacts | [apps/contacts](apps/contacts) | Carnet d'adresses (groupes, doublons, anniversaires, vCard) |
+| Réglages | [apps/reglages](apps/reglages) | Thème et couleur de toute la suite, apps par défaut, notifications ; entrée dans les Paramètres d'Android une fois intégré |
 | Store | [apps/store](apps/store) | Installe et met à jour les apps de la suite (publication : `tools/store.py`) |
 
 Chaque app a son propre README : fonctions, données, limites.
@@ -26,7 +27,8 @@ Chaque app a son propre README : fonctions, données, limites.
 AndroidSuite/
 ├─ gradle/libs.versions.toml   versions communes (AGP, Kotlin, Material, Media3…)
 ├─ build-logic/                plugins Gradle maison : configuration commune à toutes les apps
-├─ core/ui/                    thème partagé : clair/sombre, barres système, couleurs d'accent
+├─ core/ui/                    thème partagé : clair/sombre, barres système, couleurs d'accent,
+│                              thème commun choisi dans Réglages (SuiteTheme)
 ├─ core/crash/                 rapports de plantage (ajouté d'office à chaque app)
 ├─ tools/store.py              publication dans le Store (voir apps/store/README.md)
 └─ apps/                       une app par dossier (un module Gradle chacune)

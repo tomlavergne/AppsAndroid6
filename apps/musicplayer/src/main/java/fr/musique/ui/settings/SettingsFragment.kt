@@ -22,7 +22,6 @@ import fr.musique.player.PlayerHub
 import fr.musique.tags.PathMap
 import androidx.activity.result.contract.ActivityResultContracts
 import fr.musique.data.Backup
-import fr.suite.core.ui.Accent
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import fr.musique.ui.common.Fmt
@@ -35,7 +34,6 @@ class SettingsFragment : Fragment() {
     private val b get() = _b!!
     private val vm: MainViewModel by activityViewModels()
     private val main get() = requireActivity() as MainActivity
-    private val themes = arrayOf("Sombre", "Clair", "Selon le système")
 
     private val pickTree = registerForActivityResult(OpenTree()) { uri ->
         uri ?: return@registerForActivityResult
@@ -109,43 +107,6 @@ class SettingsFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val prefs = vm.prefs
         b.back.setOnClickListener { parentFragmentManager.popBackStack() }
-
-        b.themeValue.text = themes[prefs.theme]
-        b.theme.setOnClickListener {
-            MaterialAlertDialogBuilder(requireContext())
-                .setTitle("Thème")
-                .setSingleChoiceItems(themes, prefs.theme) { d, i ->
-                    d.dismiss()
-                    if (i != prefs.theme) {
-                        prefs.theme = i
-                        prefs.applyTheme()
-                    }
-                }
-                .show()
-        }
-
-        val accent = Accent.of(prefs.accent)
-        b.accentValue.text = accent.label
-        b.accent.setOnClickListener {
-            val ctx = requireContext()
-            // Pastille de couleur devant chaque nom
-            val items = Accent.all.map { a ->
-                android.text.SpannableString("●  ${a.label}").apply {
-                    setSpan(android.text.style.ForegroundColorSpan(ctx.getColor(a.color)), 0, 1, 0)
-                    setSpan(android.text.style.RelativeSizeSpan(1.4f), 0, 1, 0)
-                }
-            }.toTypedArray<CharSequence>()
-            MaterialAlertDialogBuilder(ctx)
-                .setTitle("Couleur d'accent")
-                .setSingleChoiceItems(items, Accent.all.indexOf(accent)) { d, i ->
-                    d.dismiss()
-                    if (Accent.all[i].key != prefs.accent) {
-                        prefs.accent = Accent.all[i].key
-                        requireActivity().recreate()
-                    }
-                }
-                .show()
-        }
 
         b.crossfade.fillWidth()
         b.crossfade.value = prefs.crossfadeSec.coerceIn(0, 12).toFloat()

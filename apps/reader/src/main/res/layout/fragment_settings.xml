@@ -32,30 +32,6 @@
             android:orientation="vertical"
             android:paddingBottom="24dp">
 
-            <TextView style="@style/L.SettingsHeader" android:text="Apparence" />
-
-            <LinearLayout
-                android:id="@+id/theme"
-                style="@style/L.SettingsRow">
-
-                <TextView style="@style/L.SettingsTitle" android:text="Thème" />
-
-                <TextView
-                    android:id="@+id/themeValue"
-                    style="@style/L.SettingsSummary" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/accent"
-                style="@style/L.SettingsRow">
-
-                <TextView style="@style/L.SettingsTitle" android:text="Couleur d'accent" />
-
-                <TextView
-                    android:id="@+id/accentValue"
-                    style="@style/L.SettingsSummary" />
-            </LinearLayout>
-
             <TextView style="@style/L.SettingsHeader" android:text="Dossiers de livres" />
 
             <TextView

@@ -32,6 +32,10 @@ import android.view.animation.DecelerateInterpolator
 import android.widget.Toast
 import androidx.activity.addCallback
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
+import android.provider.Settings
+import fr.suite.core.ui.Accent
+import fr.suite.core.ui.SuiteTheme
 import androidx.appcompat.widget.PopupMenu
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
@@ -85,6 +89,10 @@ class HomeActivity : AppCompatActivity() {
     // ------------------------------------------------------------------ cycle de vie
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Toujours sombre, mais avec la couleur d'accent de la suite (réglée dans l'app Réglages).
+        delegate.localNightMode = AppCompatDelegate.MODE_NIGHT_YES
+        appliedAccent = SuiteTheme.accent(this)
+        theme.applyStyle(Accent.of(appliedAccent).style, true)
         super.onCreate(null) // stateNotNeeded : rien à restaurer
         WindowCompat.setDecorFitsSystemWindows(window, false)
         b = ActivityHomeBinding.inflate(layoutInflater)
@@ -124,8 +132,12 @@ class HomeActivity : AppCompatActivity() {
         super.onDestroy()
     }
 
+    /** Couleur de la suite appliquée à la création ; changée dans Réglages, l'accueil est recréé. */
+    private var appliedAccent = ""
+
     override fun onStart() {
         super.onStart()
+        if (SuiteTheme.accent(this) != appliedAccent) { recreate(); return }
         // Les préférences font foi : relues à chaque retour, au cas où une autre instance les aurait changées.
         if (apps.isNotEmpty()) {
             state = prefs.load()
@@ -182,6 +194,10 @@ class HomeActivity : AppCompatActivity() {
             }
             apps = list
             byKey = list.associateBy { it.key }
+            // Réglages de la suite installé : il prend la place des Paramètres d'Android sur l'accueil.
+            list.firstOrNull { it.pkg == AppRepository.SUITE_SETTINGS }?.let {
+                if (state.replacePackage(AppRepository.ANDROID_SETTINGS, it.key)) save()
+            }
             loadedLarge = large
             folderIcons.clear()
             if (defaults != null) {
@@ -603,6 +619,12 @@ class HomeActivity : AppCompatActivity() {
     } catch (_: SecurityException) {
         if (!quiet) toast("Action refusée par le système")
         false
+    }
+
+    /** Réglages de la suite s'il est installé, sinon les Paramètres d'Android. */
+    fun openSettings() {
+        val i = packageManager.getLaunchIntentForPackage(AppRepository.SUITE_SETTINGS) ?: Intent(Settings.ACTION_SETTINGS)
+        start(i)
     }
 
     fun toast(msg: String) = Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()

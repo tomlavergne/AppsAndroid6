@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Réglages</string>
+    <string name="entry_title">Réglages de la suite</string>
+    <string name="entry_summary">Thème, couleur, apps par défaut, mises à jour</string>
+</resources>

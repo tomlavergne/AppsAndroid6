@@ -2,9 +2,6 @@ package fr.store.ui
 
 import android.content.Intent
 import android.os.Bundle
-import android.text.SpannableString
-import android.text.style.ForegroundColorSpan
-import android.text.style.RelativeSizeSpan
 import android.text.InputType
 import android.widget.EditText
 import android.widget.FrameLayout
@@ -29,7 +26,6 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var b: ActivitySettingsBinding
     private val app get() = App.instance
     private val prefs get() = app.prefs
-    private val themes = arrayOf("Sombre", "Clair", "Selon le système")
     private val channels = arrayOf("Stable", "Bêta (versions en avance, moins testées)")
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -43,35 +39,6 @@ class SettingsActivity : AppCompatActivity() {
             WindowInsetsCompat.CONSUMED
         }
         b.back.setOnClickListener { finish() }
-
-        b.themeValue.text = themes[prefs.theme.coerceIn(0, 2)]
-        b.theme.setOnClickListener {
-            MaterialAlertDialogBuilder(this).setTitle("Thème")
-                .setSingleChoiceItems(themes, prefs.theme) { d, i ->
-                    d.dismiss()
-                    if (i != prefs.theme) { prefs.theme = i; prefs.applyTheme() }
-                }.show()
-        }
-        val accent = Accent.of(prefs.accent)
-        b.accentValue.text = accent.label
-        b.accent.setOnClickListener {
-            val items = Accent.all.map { a ->
-                SpannableString("●  ${a.label}").apply {
-                    setSpan(ForegroundColorSpan(getColor(a.color)), 0, 1, 0)
-                    setSpan(RelativeSizeSpan(1.4f), 0, 1, 0)
-                }
-            }.toTypedArray<CharSequence>()
-            MaterialAlertDialogBuilder(this).setTitle("Couleur d'accent")
-                .setSingleChoiceItems(items, Accent.all.indexOf(accent)) { d, i ->
-                    d.dismiss()
-                    if (Accent.all[i].key != prefs.accent) {
-                        prefs.accent = Accent.all[i].key
-                        // Toutes les activités ouvertes reprennent la nouvelle couleur.
-                        startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NEW_TASK))
-                        startActivity(Intent(this, SettingsActivity::class.java))
-                    }
-                }.show()
-        }
 
         showChannel()
         b.channel.setOnClickListener {

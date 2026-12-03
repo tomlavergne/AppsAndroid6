@@ -22,12 +22,18 @@ class AppRepository(private val context: Context) {
     private val launcherApps = context.getSystemService(LauncherApps::class.java)
     private val density = context.resources.displayMetrics.densityDpi
 
-    /** Toutes les activités lançables, triées par nom d'origine, sans ce launcher ; icônes de [iconPx] pixels. */
+    /**
+     * Toutes les activités lançables, triées par nom d'origine, sans ce launcher ; icônes de [iconPx]
+     * pixels. Avec Réglages (la suite), les Paramètres d'Android disparaissent : on les ouvre depuis Réglages.
+     */
     fun loadAll(iconPx: Int): List<AppEntry> {
         val self = context.packageName
-        return launcherApps.getActivityList(null, Process.myUserHandle())
+        val activities = launcherApps.getActivityList(null, Process.myUserHandle())
+        val hasSettings = activities.any { it.componentName.packageName == SUITE_SETTINGS }
+        return activities
             .asSequence()
             .filter { it.componentName.packageName != self }
+            .filter { !(hasSettings && it.componentName.packageName == ANDROID_SETTINGS) }
             .map { info ->
                 AppEntry(
                     component = info.componentName,
@@ -70,11 +76,16 @@ class AppRepository(private val context: Context) {
         return pkgs.mapNotNull { p -> p?.let { apps.firstOrNull { a -> a.pkg == it }?.key } }.distinct()
     }
 
-    private companion object {
+    companion object {
+        /** App Réglages de la suite, qui remplace les Paramètres d'Android dans Épure. */
+        const val SUITE_SETTINGS = "fr.reglages"
+        const val ANDROID_SETTINGS = "com.android.settings"
+
         /** Paquet → icône de remplacement. */
-        val ICON_OVERRIDES = mapOf(
+        private val ICON_OVERRIDES = mapOf(
             "com.whatsapp" to R.drawable.icon_whatsapp,
-            "com.android.settings" to R.drawable.icon_settings,
+            ANDROID_SETTINGS to R.drawable.icon_settings,
+            SUITE_SETTINGS to R.drawable.icon_settings,
             "org.codeaurora.snapcam" to R.drawable.icon_camera, // appareil photo du Trekker-M1 Core
             "com.android.camera2" to R.drawable.icon_camera, // appareil photo AOSP
         )

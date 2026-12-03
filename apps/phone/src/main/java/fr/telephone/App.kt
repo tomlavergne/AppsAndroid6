@@ -35,6 +35,7 @@ class App : Application() {
         instance = this
         prefs = Prefs(this)
         prefs.applyTheme()
+        fr.suite.core.ui.SuiteTheme.follow(this) { prefs.applyTheme() }
         store = Store(this)
         contacts = Contacts(this)
         Notifier.createChannels(this)

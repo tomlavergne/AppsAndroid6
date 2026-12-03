@@ -14,9 +14,6 @@ import fr.spotmarine.R
 import fr.spotmarine.data.Api
 import fr.spotmarine.databinding.FragmentSettingsBinding
 import fr.spotmarine.util.Fmt
-import fr.suite.core.ui.Accent
-import fr.suite.core.ui.Theme
-import fr.suite.core.ui.ThemeMode
 import fr.spotmarine.util.Units
 import fr.spotmarine.util.WindUnit
 import kotlinx.coroutines.launch
@@ -30,40 +27,6 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
         val b = FragmentSettingsBinding.bind(view)
         this.b = b
         val p = vm.prefs
-
-        // --- Apparence --- (setDefaultNightMode recrée l'écran avec les nouvelles couleurs)
-        val themeButtons = listOf(b.tDark, b.tLight, b.tSystem)
-        b.themeGroup.check(themeButtons[p.theme.ordinal].id)
-        b.themeGroup.addOnButtonCheckedListener { _, id, checked ->
-            if (!checked) return@addOnButtonCheckedListener
-            val mode = ThemeMode.entries[themeButtons.indexOfFirst { it.id == id }]
-            if (mode == p.theme) return@addOnButtonCheckedListener
-            p.theme = mode
-            Theme.apply(mode)
-        }
-
-        // Couleur d'accent, comme dans les autres apps de la suite : l'écran est recréé avec la nouvelle couleur
-        val accent = Accent.of(p.accent)
-        b.accentValue.text = accent.label
-        b.accentRow.setOnClickListener {
-            val ctx = requireContext()
-            val items = Accent.all.map { a ->
-                android.text.SpannableString("●  ${a.label}").apply {
-                    setSpan(android.text.style.ForegroundColorSpan(ctx.getColor(a.color)), 0, 1, 0)
-                    setSpan(android.text.style.RelativeSizeSpan(1.4f), 0, 1, 0)
-                }
-            }.toTypedArray<CharSequence>()
-            com.google.android.material.dialog.MaterialAlertDialogBuilder(ctx)
-                .setTitle("Couleur d'accent")
-                .setSingleChoiceItems(items, Accent.all.indexOf(accent)) { d, i ->
-                    d.dismiss()
-                    if (Accent.all[i].key != p.accent) {
-                        p.accent = Accent.all[i].key
-                        requireActivity().recreate()
-                    }
-                }
-                .show()
-        }
 
         // --- Unités ---
         val unitButtons = listOf(b.uKts, b.uKmh, b.uMs, b.uBft)

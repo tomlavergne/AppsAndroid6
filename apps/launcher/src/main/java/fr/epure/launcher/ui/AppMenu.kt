@@ -3,7 +3,6 @@ package fr.epure.launcher.ui
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
-import android.provider.Settings
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -131,7 +130,7 @@ class AppMenu(private val home: HomeActivity) {
         m.add(0, COLUMNS, 2, if (state.columns == 4) "Passer à 5 colonnes" else "Passer à 4 colonnes")
         m.add(0, LARGE_ICONS, 3, "Grandes icônes").apply { isCheckable = true; isChecked = state.largeIcons }
         m.add(0, LABELS, 4, "Noms sous les icônes").apply { isCheckable = true; isChecked = state.showLabels }
-        m.add(0, SYSTEM_SETTINGS, 5, "Paramètres Android")
+        m.add(0, SYSTEM_SETTINGS, 5, "Réglages")
         pm.setOnMenuItemClickListener { item ->
             when (item.itemId) {
                 WALLPAPER -> showBackgroundDialog()
@@ -151,7 +150,7 @@ class AppMenu(private val home: HomeActivity) {
                     home.save()
                     home.render()
                 }
-                SYSTEM_SETTINGS -> home.start(Intent(Settings.ACTION_SETTINGS))
+                SYSTEM_SETTINGS -> home.openSettings()
             }
             true
         }

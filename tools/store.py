@@ -52,8 +52,12 @@ DANGEROUS = {
     "android.permission.CAMERA", "android.permission.RECORD_AUDIO", "android.permission.POST_NOTIFICATIONS",
 }
 
-# Permissions privilégiées (/system/priv-app) par paquet.
-PRIVILEGED = {"fr.store": ["android.permission.INSTALL_PACKAGES", "android.permission.DELETE_PACKAGES"]}
+# Permissions privilégiées (/system/priv-app) par paquet. Réglages y va aussi, sans permission
+# particulière : les Paramètres d'Android n'affichent son entrée que pour une app système.
+PRIVILEGED = {
+    "fr.store": ["android.permission.INSTALL_PACKAGES", "android.permission.DELETE_PACKAGES"],
+    "fr.reglages": [],
+}
 
 
 def die(msg):
@@ -375,7 +379,7 @@ def cmd_bundle(args):
                 z.write(f, f"{prefix}system/{folder}/Suite{name}/Suite{name}.apk")
             where = f"`/system/{folder}/Suite{name}/`" + (" (choisir dans `variants/<abi>/`)" if files[0][0] else "")
             rows.append(f"| {props.get('name', a)} | `{pkg}` | {info['versionName']} ({info['versionCode']}) | {where} |")
-            if pkg in PRIVILEGED:
+            if PRIVILEGED.get(pkg):
                 perms = "\n".join(f'        <permission name="{p}" />' for p in PRIVILEGED[pkg])
                 priv.append(f'    <privapp-permissions package="{pkg}">\n{perms}\n    </privapp-permissions>')
             dangerous = [p for p in permissions(apk) if p in DANGEROUS]
@@ -423,8 +427,14 @@ avec la clé de la plateforme : le Store ne pourrait plus les mettre à jour.
 - Téléphone : `fr.telephone` (overlay `config_defaultDialer`).
 - Écran d'accueil : `fr.epure.launcher`, si l'app est intégrée.
 
+## Réglages de la suite dans les Paramètres d'Android
+Installé dans `/system/priv-app`, Réglages (`fr.reglages`) ajoute l'entrée « Réglages de la suite »
+aux Paramètres d'Android : écran d'accueil à partir d'Android 8, section « Appareil » avant.
+C'est le seul endroit où se règlent le thème et la couleur de toutes les apps de la suite.
+
 ## Vérification
-`adb shell dumpsys package fr.store | grep INSTALL_PACKAGES` doit indiquer `granted=true`.
+- `adb shell dumpsys package fr.store | grep INSTALL_PACKAGES` doit indiquer `granted=true`.
+- L'entrée « Réglages de la suite » apparaît dans les Paramètres d'Android.
 """
 
 

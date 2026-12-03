@@ -24,6 +24,7 @@ class App : Application() {
         instance = this
         prefs = Prefs(this)
         prefs.applyTheme()
+        fr.suite.core.ui.SuiteTheme.follow(this) { prefs.applyTheme() }
         userData = UserData(this)
         library = Library(this, userData, prefs)
         covers = CoverLoader(library)

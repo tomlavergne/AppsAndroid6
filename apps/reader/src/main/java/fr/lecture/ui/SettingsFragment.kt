@@ -1,9 +1,6 @@
 package fr.lecture.ui
 
 import android.os.Bundle
-import android.text.SpannableString
-import android.text.style.ForegroundColorSpan
-import android.text.style.RelativeSizeSpan
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.LayoutInflater
@@ -25,7 +22,6 @@ import fr.lecture.R
 import fr.lecture.data.Backup
 import fr.lecture.databinding.FragmentSettingsBinding
 import fr.lecture.reader.Keys
-import fr.suite.core.ui.Accent
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -39,7 +35,6 @@ class SettingsFragment : Fragment() {
     private val app get() = App.instance
     private val prefs get() = app.prefs
     private val main get() = requireActivity() as MainActivity
-    private val themes = arrayOf("Sombre", "Clair", "Selon le système")
 
     private val exportTo = registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         uri ?: return@registerForActivityResult
@@ -102,42 +97,6 @@ class SettingsFragment : Fragment() {
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-
-        b.themeValue.text = themes[prefs.theme.coerceIn(0, 2)]
-        b.theme.setOnClickListener {
-            MaterialAlertDialogBuilder(requireContext())
-                .setTitle("Thème")
-                .setSingleChoiceItems(themes, prefs.theme) { d, i ->
-                    d.dismiss()
-                    if (i != prefs.theme) {
-                        prefs.theme = i
-                        prefs.applyTheme()
-                    }
-                }
-                .show()
-        }
-
-        val accent = Accent.of(prefs.accent)
-        b.accentValue.text = accent.label
-        b.accent.setOnClickListener {
-            val ctx = requireContext()
-            val items = Accent.all.map { a ->
-                SpannableString("●  ${a.label}").apply {
-                    setSpan(ForegroundColorSpan(ctx.getColor(a.color)), 0, 1, 0)
-                    setSpan(RelativeSizeSpan(1.4f), 0, 1, 0)
-                }
-            }.toTypedArray<CharSequence>()
-            MaterialAlertDialogBuilder(ctx)
-                .setTitle("Couleur d'accent")
-                .setSingleChoiceItems(items, Accent.all.indexOf(accent)) { d, i ->
-                    d.dismiss()
-                    if (Accent.all[i].key != prefs.accent) {
-                        prefs.accent = Accent.all[i].key
-                        requireActivity().recreate()
-                    }
-                }
-                .show()
-        }
 
         b.addFolder.setOnClickListener { main.chooseFolder() }
         b.rescan.setOnClickListener { main.rescan() }

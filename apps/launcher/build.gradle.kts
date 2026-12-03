@@ -11,6 +11,8 @@ android {
 }
 
 dependencies {
+    // Thème de la suite : Épure choisit le thème et la couleur de toutes les apps (SuiteTheme).
+    implementation(project(":core:ui"))
     implementation(libs.material)
     implementation(libs.appcompat)
     implementation(libs.core.ktx)
