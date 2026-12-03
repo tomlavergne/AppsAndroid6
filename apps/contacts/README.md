@@ -32,7 +32,6 @@ adb install -r apps/contacts/build/outputs/apk/release/contacts-release.apk
   - les groupes avec leur nombre de contacts ;
   - toucher un groupe ouvre ses membres : ajouter, retirer (appui long), message à tout le groupe, partager, renommer, supprimer.
 - **Réglages** :
-  - thème et couleur d'accent ;
   - tri par prénom ou par nom, et affichage « Prénom Nom » ou « Nom Prénom » ;
   - compte des nouveaux contacts ;
   - doublons, import et export ;
@@ -60,7 +59,7 @@ Champs disponibles :
 - société et poste ;
 - note ;
 - groupes ;
-- photo, prise ou choisie dans la galerie, puis recadrée en carré.
+- photo, prise ou choisie dans la galerie (directement dans la Galerie de la suite si elle est installée), puis recadrée en carré.
 
 Les dates se tapent « 14/03/1985 », ou « 14/03 » sans année.
 

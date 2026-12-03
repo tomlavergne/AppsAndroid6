@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Étiquettes des vignettes en cours de chargement (ui/Thumbs.kt) -->
+    <item name="thumb_task" type="id" />
+    <item name="thumb_key" type="id" />
+</resources>

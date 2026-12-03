@@ -20,6 +20,7 @@ object Suite {
         SuiteApp("fr.lecture", "Lecture"),
         SuiteApp("fr.seances", "Séances"),
         SuiteApp("fr.spotmarine", "Prévisions"),
+        SuiteApp("fr.galerie", "Galerie"),
         SuiteApp(STORE, "Store"),
         SuiteApp(SELF, "Réglages"),
     )

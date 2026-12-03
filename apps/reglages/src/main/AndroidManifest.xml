@@ -12,6 +12,7 @@
         <package android:name="fr.lecture" />
         <package android:name="fr.seances" />
         <package android:name="fr.spotmarine" />
+        <package android:name="fr.galerie" />
         <package android:name="fr.store" />
         <!-- App d'accueil, de SMS et de téléphone actuelles -->
         <intent>

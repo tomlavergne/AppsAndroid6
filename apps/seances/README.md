@@ -29,7 +29,6 @@ adb install -r apps/seances/build/outputs/apk/release/seances-release.apk
 
   La fiche d'un exercice donne ses records, une courbe de progression (1RM estimé, charge max, volume, répétitions ou durée max) et son historique. Un exercice déjà fait se masque au lieu d'être supprimé.
 - **Réglages** :
-  - thème et couleur d'accent ;
   - repos par défaut ;
   - pas des charges (2,5 / 1,25 / 1 / 0,5 kg) ;
   - bip et vibration ;

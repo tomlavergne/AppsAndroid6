@@ -36,7 +36,6 @@ Au premier lancement, « Choisir Téléphone » ouvre la question du système. L
   - toucher un contact ouvre ses numéros, chacun avec Appeler et Message ;
   - pour créer ou modifier un contact, ou le mettre en favori, l'app ouvre l'app Contacts.
 - **Réglages** :
-  - thème et couleur d'accent ;
   - filtrage des numéros masqués, des numéros inconnus et des démarcheurs ;
   - numéros bloqués ;
   - messagerie vocale ;

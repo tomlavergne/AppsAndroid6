@@ -19,6 +19,8 @@
     <queries>
         <!-- Blocage confié à l'app Téléphone de la suite -->
         <package android:name="fr.telephone" />
+        <!-- Photo des contacts choisie dans la Galerie de la suite -->
+        <package android:name="fr.galerie" />
         <intent>
             <action android:name="android.media.action.IMAGE_CAPTURE" />
         </intent>

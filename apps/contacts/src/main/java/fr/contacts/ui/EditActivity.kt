@@ -91,7 +91,14 @@ class EditActivity : AppCompatActivity() {
     private lateinit var groupChips: ChipGroup
     private lateinit var groupsBox: LinearLayout
 
-    private val gallery = registerForActivityResult(ActivityResultContracts.GetContent()) { uri -> uri?.let { usePhoto(it) } }
+    /** Choix de la photo : directement dans la Galerie de la suite si elle est installée, sinon Android propose les apps. */
+    private val gallery = registerForActivityResult(object : ActivityResultContracts.GetContent() {
+        override fun createIntent(context: Context, input: String): Intent {
+            val i = super.createIntent(context, input)
+            val galerie = runCatching { context.packageManager.getPackageInfo(GALERIE, 0) }.isSuccess
+            return if (galerie) i.setPackage(GALERIE) else i
+        }
+    }) { uri -> uri?.let { usePhoto(it) } }
     private var cameraUri: Uri? = null
     private val camera = registerForActivityResult(ActivityResultContracts.TakePicture()) { ok -> if (ok) cameraUri?.let { usePhoto(it) } }
 
@@ -481,6 +488,7 @@ class EditActivity : AppCompatActivity() {
     }
 
     companion object {
+        private const val GALERIE = "fr.galerie"
         private const val EXTRA_ID = "id"
         const val EXTRA_EXTERNAL = "external"
 

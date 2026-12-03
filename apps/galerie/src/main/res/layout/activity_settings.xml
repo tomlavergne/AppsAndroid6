@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/back"
+            style="@style/L.IconButton"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="4dp"
+            android:contentDescription="Retour"
+            app:icon="@drawable/ic_back" />
+
+        <TextView style="@style/L.Title" android:paddingStart="8dp" android:text="Réglages" />
+    </LinearLayout>
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="24dp">
+
+            <TextView style="@style/L.SettingsHeader" android:paddingTop="8dp" android:text="Affichage" />
+
+            <LinearLayout android:id="@+id/columns" style="@style/L.SettingsRow">
+                <TextView style="@style/L.SettingsTitle" android:text="Photos par ligne" />
+                <TextView android:id="@+id/columnsValue" style="@style/L.SettingsSummary" />
+            </LinearLayout>
+
+            <TextView style="@style/L.SettingsHeader" android:text="Corbeille" />
+
+            <LinearLayout android:id="@+id/trash" style="@style/L.SettingsRow">
+                <TextView style="@style/L.SettingsTitle" android:text="Ouvrir la corbeille" />
+                <TextView android:id="@+id/trashValue" style="@style/L.SettingsSummary" />
+            </LinearLayout>
+
+            <TextView style="@style/L.SettingsHeader" android:text="Autres" />
+
+            <LinearLayout android:id="@+id/access" style="@style/L.SettingsRow">
+                <TextView style="@style/L.SettingsTitle" android:text="Accès aux photos" />
+                <TextView android:id="@+id/accessValue" style="@style/L.SettingsSummary" />
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/defaultApp" style="@style/L.SettingsRow">
+                <TextView style="@style/L.SettingsTitle" android:text="App de galerie par défaut" />
+                <TextView style="@style/L.SettingsSummary" android:text="Android demande quelle app utiliser la première fois qu'une autre app ouvre ou demande une photo. Ce choix se change dans les réglages d'Android." />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/version"
+                style="@style/L.SettingsSummary"
+                android:paddingStart="20dp"
+                android:paddingTop="16dp"
+                android:paddingEnd="20dp" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

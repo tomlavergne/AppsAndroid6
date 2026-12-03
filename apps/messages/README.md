@@ -34,7 +34,6 @@ Au premier lancement, « Choisir Messages » ouvre la question du système. L'ap
   - les **archives** sont cachées derrière le bouton d'archive en haut à droite : mêmes gestes, et glisser une conversation la désarchive. Retour revient à la liste.
 - **Programmés** : envois à venir. Toucher un envoi permet de l'envoyer maintenant, de changer la date ou le texte, ou de le supprimer.
 - **Réglages** :
-  - thème et couleur d'accent ;
   - SIM d'envoi par défaut ;
   - accusés de réception ;
   - longs messages en MMS au-delà de N SMS ;
