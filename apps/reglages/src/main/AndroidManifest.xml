@@ -93,5 +93,29 @@
             android:authorities="fr.reglages.theme"
             android:exported="true"
             android:readPermission="fr.suite.permission.SUITE" />
+
+        <!-- Tuile « Mode sombre » du volet des notifications (Android 7+) -->
+        <service
+            android:name=".data.ThemeTile"
+            android:enabled="@bool/has_tiles"
+            android:exported="true"
+            android:icon="@drawable/ic_tile_theme"
+            android:label="@string/tile_dark"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
+            tools:targetApi="24">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <!-- Bascule clair ⇄ sombre depuis Épure (seules les apps de la suite peuvent l'envoyer) -->
+        <receiver
+            android:name=".data.ThemeToggleReceiver"
+            android:exported="true"
+            android:permission="fr.suite.permission.SUITE">
+            <intent-filter>
+                <action android:name="fr.reglages.action.TOGGLE_THEME" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>

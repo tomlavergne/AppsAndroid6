@@ -32,4 +32,15 @@ class LogicTest {
         assertEquals(0, SuiteTheme.DEFAULT.mode)
         assertEquals("white", SuiteTheme.DEFAULT.accent)
     }
+
+    @Test fun toggleGoesToTheOppositeOfWhatIsShown() {
+        val dark = fr.suite.core.ui.ThemeMode.DARK.ordinal
+        val light = fr.suite.core.ui.ThemeMode.LIGHT.ordinal
+        val system = fr.suite.core.ui.ThemeMode.SYSTEM.ordinal
+        assertEquals(light, fr.reglages.data.ThemeStore.toggled(dark, systemDark = true))
+        assertEquals(dark, fr.reglages.data.ThemeStore.toggled(light, systemDark = true))
+        // « Selon le système » : l'inverse de ce qu'Android montre.
+        assertEquals(light, fr.reglages.data.ThemeStore.toggled(system, systemDark = true))
+        assertEquals(dark, fr.reglages.data.ThemeStore.toggled(system, systemDark = false))
+    }
 }
