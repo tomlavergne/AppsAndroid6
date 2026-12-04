@@ -26,6 +26,11 @@
         <item name="colorOutline">@color/outline</item>
         <item name="colorOutlineVariant">@color/outline_variant</item>
         <item name="colorError">@color/error</item>
+        <!-- Curseur, poignées de sélection, cases et interrupteurs non Material : la couleur d'accent
+             (Material 3 les relie sinon à colorSecondary, fixe, et le surlignage à son violet). -->
+        <item name="colorAccent">?attr/colorPrimary</item>
+        <item name="colorControlActivated">?attr/colorPrimary</item>
+        <item name="android:textColorHighlight">@color/text_highlight</item>
         <item name="android:colorBackground">@color/bg</item>
         <item name="android:windowBackground">@color/bg</item>
         <item name="android:statusBarColor">@color/bg</item>
