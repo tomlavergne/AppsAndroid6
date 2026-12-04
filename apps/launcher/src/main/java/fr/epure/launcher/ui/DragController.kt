@@ -20,8 +20,8 @@ import fr.epure.launcher.databinding.ActivityHomeBinding
 import kotlin.math.hypot
 
 /**
- * Glisser-déposer des apps et des dossiers : accueil ↔ accueil, tiroir ou dossier → accueil / dossier,
- * et vers la barre « Retirer / Désinstaller ».
+ * Glisser-déposer des apps et des dossiers : accueil ↔ accueil (d'une page à l'autre en s'arrêtant
+ * au bord de l'écran), dossier → accueil / dossier, et vers la barre « Masquer / Désinstaller ».
  * Une app lâchée au centre d'une autre app de l'accueil crée un dossier ; lâchée sur un dossier,
  * elle y entre. L'appui long soulève l'icône ; relâchée sans avoir bougé, elle ouvre le menu.
  */
@@ -40,7 +40,7 @@ class DragController(
         data class Place(val slot: Slot) : Target
         /** Au centre d'une app (nouveau dossier) ou sur un dossier (ajout). */
         data class Combine(val cell: Int) : Target
-        data object Remove : Target
+        data object Hide : Target
         data object Uninstall : Target
     }
 
@@ -48,6 +48,25 @@ class DragController(
     private val moveThreshold = 14 * density
     private var highlightedZone: TextView? = null
     private val tmp = RectF()
+
+    /** Icône tenue au bord gauche (-1) ou droit (+1) de l'écran : changement de page après un moment. */
+    private var edge = 0
+    private val edgeWidth = 28 * density
+    private val turnPage = object : Runnable {
+        override fun run() {
+            if (edge == 0) return
+            showTarget(null)
+            home.goToPage(home.page + edge)
+            b.root.postDelayed(this, 900) // toujours au bord : page suivante
+        }
+    }
+
+    private fun setEdge(e: Int) {
+        if (e == edge) return
+        edge = e
+        b.root.removeCallbacks(turnPage)
+        if (e != 0) b.root.postDelayed(turnPage, 550)
+    }
 
     fun attach() {
         b.root.setOnDragListener { _, e -> onDrag(e) }
@@ -79,7 +98,8 @@ class DragController(
         when (e.action) {
             DragEvent.ACTION_DRAG_STARTED -> {
                 drag.source.alpha = 0.3f
-                val removable = drag.folderId != null || home.state.locate(drag.app!!.key) != null
+                home.dragging = true
+                val removable = drag.app != null
                 val uninstallable = drag.app != null && !drag.app.isSystem
                 b.dropRemove.isVisible = removable
                 b.dropUninstall.isVisible = uninstallable
@@ -93,33 +113,40 @@ class DragController(
                 }
                 if (!drag.moved && hypot(e.x - drag.startX, e.y - drag.startY) > moveThreshold) {
                     drag.moved = true
-                    when (drag.where) {
-                        AppMenu.Where.DRAWER -> home.closeDrawer()
-                        AppMenu.Where.FOLDER -> home.closeFolder()
-                        else -> Unit
-                    }
+                    if (drag.where == AppMenu.Where.FOLDER) home.closeFolder()
+                    // Une page vide de plus au bout, pour y déposer.
+                    home.render()
                     b.dropBar.animate().alpha(1f).setDuration(150).start()
                 }
-                if (drag.moved) showTarget(targetAt(drag, e.x, e.y))
+                if (drag.moved) {
+                    val w = b.root.width
+                    setEdge(if (e.x < edgeWidth) -1 else if (e.x > w - edgeWidth) 1 else 0)
+                    showTarget(targetAt(drag, e.x, e.y))
+                }
             }
-            DragEvent.ACTION_DRAG_EXITED -> showTarget(null)
+            DragEvent.ACTION_DRAG_EXITED -> { setEdge(0); showTarget(null) }
             DragEvent.ACTION_DROP -> {
+                setEdge(0)
                 showTarget(null)
                 if (!drag.moved) {
                     // Relâchée sans bouger : c'était un appui long « menu ».
                     b.root.post {
                         if (drag.folderId != null) home.showFolderMenu(drag.folderId, drag.source)
-                        else home.showAppMenu(drag.app!!, drag.source, drag.where)
+                        else home.showAppMenu(drag.app!!, drag.source)
                     }
                 } else {
                     drop(drag, targetAt(drag, e.x, e.y))
                 }
             }
             DragEvent.ACTION_DRAG_ENDED -> {
+                setEdge(0)
                 showTarget(null)
                 drag.source.alpha = 1f
                 b.dropBar.animate().cancel()
                 b.dropBar.isVisible = false
+                // Fin du glisser : la page vide de réserve disparaît, les pages vides se tassent.
+                home.dragging = false
+                b.root.post { home.render() }
             }
         }
         return true
@@ -127,15 +154,11 @@ class DragController(
 
     private fun drop(drag: Drag, target: Target?) {
         val state = home.state
-        val capacity = b.grid.cellCount
+        val capacity = home.homeCapacity
         val folderId = drag.folderId
         if (target == null) return
         if (folderId != null) {
             when (target) {
-                Target.Remove -> {
-                    state.removeFolder(folderId)
-                    home.toast("Dossier supprimé : ses apps restent dans le tiroir.")
-                }
                 is Target.Place -> {
                     val slot = target.slot as? Slot.Home ?: run {
                         home.toast("Les dossiers restent sur l'accueil")
@@ -148,7 +171,10 @@ class DragController(
         } else {
             val app = drag.app!!
             when (target) {
-                Target.Remove -> state.remove(app.key)
+                Target.Hide -> {
+                    state.hide(app.key)
+                    home.toast("Masquée. Appui long sur le fond de l'accueil pour la réafficher.")
+                }
                 Target.Uninstall -> {
                     home.uninstall(app)
                     return
@@ -167,23 +193,24 @@ class DragController(
     /** Cible sous le point (coordonnées de la racine). */
     private fun targetAt(drag: Drag, x: Float, y: Float): Target? {
         if (b.dropBar.isVisible) {
-            if (b.dropRemove.isVisible && contains(b.dropRemove, x, y)) return Target.Remove
+            if (b.dropRemove.isVisible && contains(b.dropRemove, x, y)) return Target.Hide
             if (b.dropUninstall.isVisible && contains(b.dropUninstall, x, y)) return Target.Uninstall
         }
-        if (b.drawer.isVisible || b.folderPanel.isVisible) return null
+        if (b.folderPanel.isVisible) return null
         val r = rectOf(b.grid)
         if (!r.contains(x.toInt(), y.toInt())) return null
         val gx = x - r.left
         val gy = y - r.top
-        val cell = b.grid.cellAt(gx, gy)
-        if (cell < 0) return null
+        val local = b.grid.cellAt(gx, gy)
+        if (local < 0) return null
+        val cell = home.page * home.perPage + local
 
         val occupant = home.state.home[cell]
         val app = drag.app
         if (app != null && occupant != null && occupant != app.key) {
             // Sur un dossier : n'importe où dans la case. Sur une app : seulement près du centre de l'icône.
             if (LauncherState.folderIdOf(occupant) != null) return Target.Combine(cell)
-            if (b.grid.iconRect(cell, tmp)) {
+            if (b.grid.iconRect(local, tmp)) {
                 tmp.inset(-tmp.width() * 0.25f, -tmp.height() * 0.25f)
                 if (tmp.contains(gx, gy)) return Target.Combine(cell)
             }
@@ -192,14 +219,15 @@ class DragController(
     }
 
     private fun showTarget(t: Target?) {
+        val offset = home.page * home.perPage
         when (t) {
-            is Target.Combine -> b.grid.setHighlight(t.cell, ring = true)
-            is Target.Place -> b.grid.setHighlight((t.slot as? Slot.Home)?.cell ?: -1)
+            is Target.Combine -> b.grid.setHighlight(t.cell - offset, ring = true)
+            is Target.Place -> b.grid.setHighlight((t.slot as? Slot.Home)?.cell?.minus(offset) ?: -1)
             else -> b.grid.setHighlight(-1)
         }
 
         val zone = when (t) {
-            Target.Remove -> b.dropRemove
+            Target.Hide -> b.dropRemove
             Target.Uninstall -> b.dropUninstall
             else -> null
         }

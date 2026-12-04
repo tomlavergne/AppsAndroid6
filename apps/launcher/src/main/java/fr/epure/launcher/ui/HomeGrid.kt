@@ -18,8 +18,8 @@ import kotlin.math.max
 class HomeGrid @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : ViewGroup(context, attrs) {
 
     private val density = resources.displayMetrics.density
-    /** Mode gants : grandes icônes (60 dp) et cases plus hautes. */
-    var largeIcons = false
+    /** Taille des icônes en dp (selon les colonnes et le mode gants) ; les cases suivent. */
+    var iconDp = 48
         set(value) {
             if (field != value) {
                 field = value
@@ -36,10 +36,11 @@ class HomeGrid @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
             }
         }
 
+    /** Icône, marges et nom (48 dp → 86, 60 → 104, 72 → 122). */
     private val minCellHeight: Int
-        get() = ((if (largeIcons) 104 else 86) - (if (showLabels) 0 else 22)).times(density).toInt()
+        get() = (iconDp + 38 + (iconDp - 48) / 2 - (if (showLabels) 0 else 22)).times(density).toInt()
 
-    private val iconPx get() = ((if (largeIcons) 60 else 48) * density).toInt()
+    private val iconPx get() = (iconDp * density).toInt()
 
     var columns = 4
         set(value) {
@@ -108,7 +109,7 @@ class HomeGrid @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
             height = size
         }
         b.label.visibility = if (showLabels) View.VISIBLE else View.GONE
-        b.label.textSize = if (largeIcons) 13f else 12f
+        b.label.textSize = when { iconDp >= 72 -> 15f; iconDp >= 60 -> 13f; else -> 12f }
     }
 
     /** Réglage changé : toutes les cases sont restylées, puis le nombre de rangées est recalculé. */

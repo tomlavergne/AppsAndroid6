@@ -11,13 +11,15 @@ class Folder(var name: String, val apps: MutableList<String>)
 
 /**
  * Ce que l'utilisateur a choisi : position des apps et des dossiers sur l'accueil (case par case),
- * contenu des dossiers, renommages, apps masquées. Une app est désignée par sa clé, le nom
+ * contenu des dossiers, renommages, apps masquées. Il n'y a pas de tiroir : toute app non masquée
+ * est sur l'accueil ou dans un dossier (voir [arrange]). L'accueil a autant de pages que nécessaire ;
+ * la case n° k est sur la page k / (cases par page). Une app est désignée par sa clé, le nom
  * de composant aplati « paquet/classe » ; une case qui contient un dossier vaut « folder:<id> ».
  * Une app n'occupe qu'un seul emplacement à la fois (case ou dossier).
  * Pur Kotlin, sans Android, pour être testé directement.
  */
 class LauncherState {
-    /** Case de l'accueil (rangée × colonnes + colonne) → clé d'app ou référence de dossier. */
+    /** Case de l'accueil (page × cases par page + rangée × colonnes + colonne) → clé d'app ou référence de dossier. */
     val home: MutableMap<Int, String> = mutableMapOf()
     /**
      * Apps à poser sur l'accueil dès que la grille est mesurée : apps par défaut du premier
@@ -31,10 +33,14 @@ class LauncherState {
         private set
     /** Couleur de fond unie (ARGB opaque), ou null pour afficher le fond d'écran Android. */
     var backgroundColor: Int? = null
-    /** Mode gants : icônes de 60 dp au lieu de 48 dp, cases plus hautes. */
+    /** Mode gants : icônes plus grandes de 12 dp, cases plus hautes. */
     var largeIcons: Boolean = false
     /** Noms sous les icônes de l'accueil (le tiroir et les dossiers les gardent toujours). */
     var showLabels: Boolean = true
+    /** Taille des icônes (dp) : plus il y a de place par case, plus elles sont grandes ; +12 en mode gants. */
+    val iconDp: Int
+        get() = when (columns) { 2 -> 72; 3 -> 60; else -> 48 } + if (largeIcons) 12 else 0
+
     /** Faux tant que les apps par défaut n'ont pas été proposées au premier lancement. */
     var initialized: Boolean = false
 
@@ -55,7 +61,7 @@ class LauncherState {
         }
     }
 
-    /** Où se trouve l'app, ou null si elle n'est que dans le tiroir. */
+    /** Où se trouve l'app, ou null si elle n'est pas encore posée (ou masquée). */
     fun locate(key: String): Slot? =
         home.entries.firstOrNull { it.value == key }?.let { Slot.Home(it.key) }
             ?: folders.entries.firstOrNull { key in it.value.apps }?.let { Slot.Folder(it.key) }
@@ -139,13 +145,13 @@ class LauncherState {
         folders[id]?.name = if (clean.isNullOrEmpty()) DEFAULT_FOLDER_NAME else clean
     }
 
-    /** Supprime le dossier ; ses apps retournent au tiroir. */
+    /** Supprime le dossier et sa case ; ses apps seront reposées par [arrange]. */
     fun removeFolder(id: String) {
         cellOfFolder(id)?.let { home.remove(it) }
         folders.remove(id)
     }
 
-    /** Défait le dossier : ses apps reprennent sa case puis les premières cases libres (le reste va au tiroir). */
+    /** Défait le dossier : ses apps reprennent sa case puis les premières cases libres. */
     fun dissolveFolder(id: String, capacity: Int) {
         val folder = folders[id] ?: return
         val cell = cellOfFolder(id)
@@ -202,7 +208,7 @@ class LauncherState {
         return true
     }
 
-    /** Retire l'app de l'accueil ou de son dossier (elle reste dans le tiroir). */
+    /** Retire l'app de l'accueil ou de son dossier (elle sera reposée par [arrange] si elle n'est pas masquée). */
     fun remove(key: String) {
         val from = locate(key)
         detach(key, from)
@@ -210,7 +216,8 @@ class LauncherState {
     }
 
     /** Change le nombre de colonnes en gardant chaque élément sur sa rangée et sa colonne quand c'est possible. */
-    fun changeColumns(newColumns: Int) {
+    fun changeColumns(value: Int) {
+        val newColumns = value.coerceIn(MIN_COLUMNS, MAX_COLUMNS)
         val old = columns
         if (newColumns == old) return
         val entries = home.toSortedMap()
@@ -230,7 +237,7 @@ class LauncherState {
     }
 
     fun restoreColumns(value: Int) {
-        columns = value
+        columns = value.coerceIn(MIN_COLUMNS, MAX_COLUMNS)
     }
 
     /**
@@ -258,8 +265,49 @@ class LauncherState {
 
     fun labelFor(key: String, original: String): String = renames[key] ?: original
 
+    /** Masque l'app : elle quitte l'accueil (ou son dossier). */
     fun hide(key: String) {
         hidden.add(key)
+        remove(key)
+    }
+
+    // --- Accueil sans tiroir, en pages ---
+
+    /**
+     * Toutes les apps de [visible] (sauf masquées) sont sur l'accueil : celles qui n'y sont pas vont
+     * dans les premières cases libres, dans l'ordre de la liste ; les masquées en sont retirées.
+     * Renvoie vrai si quelque chose a changé.
+     */
+    fun arrange(visible: List<String>, capacity: Int): Boolean {
+        var changed = false
+        for (key in hidden.toList()) if (locate(key) != null) { remove(key); changed = true }
+        for (key in visible) {
+            if (key in hidden || locate(key) != null) continue
+            home[firstFreeCell(capacity) ?: break] = key
+            changed = true
+        }
+        return changed
+    }
+
+    /** Nombre de pages pour [perPage] cases par page, en gardant de quoi poser [incoming] éléments de plus. */
+    fun pageCount(perPage: Int, incoming: Int = 0): Int {
+        if (perPage <= 0) return 1
+        val last = home.keys.maxOrNull() ?: -1
+        val byLast = last / perPage + 1
+        val byCount = (home.size + incoming + perPage - 1) / perPage
+        return maxOf(1, byLast, byCount)
+    }
+
+    /** Supprime les pages vides (sauf la dernière utilisée) : les pages suivantes remontent. Vrai si changé. */
+    fun compactPages(perPage: Int): Boolean {
+        if (perPage <= 0 || home.isEmpty()) return false
+        val used = home.keys.map { it / perPage }.toSortedSet()
+        val shift = used.withIndex().associate { (i, page) -> page to page - i }
+        if (shift.values.all { it == 0 }) return false
+        val moved = home.entries.associate { (cell, v) -> (cell - shift.getValue(cell / perPage) * perPage) to v }
+        home.clear()
+        home.putAll(moved)
+        return true
     }
 
     fun unhide(key: String) {
@@ -293,6 +341,12 @@ class LauncherState {
             changed = true
         }
         return changed
+    }
+
+    /** Oublie une app (clé) qui n'existe plus : sa case ou sa place de dossier se libère. */
+    fun forgetKey(key: String) {
+        remove(key)
+        pending.remove(key)
     }
 
     /** Oublie tout ce qui concerne un paquet désinstallé. */
@@ -369,6 +423,8 @@ class LauncherState {
 
     companion object {
         const val DEFAULT_FOLDER_NAME = "Dossier"
+        const val MIN_COLUMNS = 2
+        const val MAX_COLUMNS = 5
         private const val FOLDER_PREFIX = "folder:"
 
         fun folderRef(id: String) = FOLDER_PREFIX + id

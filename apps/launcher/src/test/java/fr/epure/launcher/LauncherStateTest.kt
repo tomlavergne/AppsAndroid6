@@ -293,4 +293,67 @@ class FolderTest {
         assertEquals(listOf(b, c, d), r.folders["1"]!!.apps)
         assertEquals(mapOf(0 to "folder:1", 2 to a), r.home)
     }
+
+    // --- Accueil sans tiroir ---
+
+    @Test fun arrangePutsEveryVisibleAppOnHome() {
+        val st = LauncherState()
+        st.home[1] = "b"
+        st.hide("h")
+        assertTrue(st.arrange(listOf("a", "b", "c", "h"), 8))
+        assertEquals(mapOf(0 to "a", 1 to "b", 2 to "c"), st.home.toMap())
+        assertFalse(st.arrange(listOf("a", "b", "c", "h"), 8))
+    }
+
+    @Test fun hideRemovesFromHomeAndUnhidePutsBack() {
+        val st = LauncherState()
+        st.arrange(listOf("a", "b"), 8)
+        st.hide("a")
+        assertEquals(mapOf(1 to "b"), st.home.toMap())
+        st.unhide("a")
+        st.arrange(listOf("a", "b"), 8)
+        assertEquals(mapOf(0 to "a", 1 to "b"), st.home.toMap())
+    }
+
+    @Test fun appsInFoldersAreNotDuplicated() {
+        val st = LauncherState()
+        st.arrange(listOf("a", "b", "c"), 8)
+        st.combine("c", 0, 8)
+        assertFalse(st.arrange(listOf("a", "b", "c"), 8))
+        assertEquals(2, st.home.size)
+    }
+
+    @Test fun pagesGrowAndCompact() {
+        val st = LauncherState()
+        st.arrange((1..5).map { "a$it" }, 100)
+        assertEquals(2, st.pageCount(4))
+        assertEquals(1, st.pageCount(8))
+        assertEquals(2, st.pageCount(5, incoming = 1))
+        // Page 1 vidée : la page 2 remonte.
+        st.home.clear()
+        st.home[0] = "x"; st.home[9] = "y"
+        assertTrue(st.compactPages(4))
+        assertEquals(mapOf(0 to "x", 5 to "y"), st.home.toMap())
+        assertFalse(st.compactPages(4))
+    }
+
+    @Test fun twoToFiveColumnsWithMatchingIconSize() {
+        val st = LauncherState()
+        st.arrange((1..8).map { "a$it" }, 100) // 2 rangées de 4
+        st.changeColumns(2)
+        assertEquals(2, st.columns)
+        // Rangée 0 : a1 a2 ; rangée 1 : a5 a6 ; les autres vont dans les cases libres suivantes.
+        assertEquals("a1", st.home[0]); assertEquals("a2", st.home[1])
+        assertEquals("a5", st.home[2]); assertEquals("a6", st.home[3])
+        assertEquals(8, st.home.size)
+        assertEquals(72, st.iconDp)
+        st.largeIcons = true
+        assertEquals(84, st.iconDp)
+        st.changeColumns(3)
+        assertEquals(72, st.iconDp)
+        st.changeColumns(1)
+        assertEquals(2, st.columns)
+        st.restoreColumns(9)
+        assertEquals(5, st.columns)
+    }
 }

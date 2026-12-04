@@ -23,20 +23,17 @@
                 android:layout_height="match_parent"
                 android:paddingStart="8dp"
                 android:paddingTop="12dp"
-                android:paddingEnd="8dp" />
+                android:paddingEnd="8dp"
+                android:paddingBottom="20dp" />
 
-            <TextView
-                android:id="@+id/emptyHint"
+            <!-- Points des pages (seulement s'il y en a plusieurs) -->
+            <LinearLayout
+                android:id="@+id/pageDots"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center"
+                android:layout_height="20dp"
+                android:layout_gravity="bottom|center_horizontal"
                 android:gravity="center"
-                android:lineSpacingExtra="4dp"
-                android:shadowColor="@color/shadow"
-                android:shadowRadius="4"
-                android:text="@string/empty_home"
-                android:textColor="@color/text_dim"
-                android:textSize="14sp"
+                android:orientation="horizontal"
                 android:visibility="gone" />
         </FrameLayout>
     </LinearLayout>
@@ -48,78 +45,6 @@
         android:layout_height="24dp"
         android:layout_gravity="bottom"
         android:background="@drawable/bg_bottom_scrim" />
-
-    <!-- ===== Tiroir ===== -->
-    <LinearLayout
-        android:id="@+id/drawer"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="@color/drawer_bg"
-        android:orientation="vertical"
-        android:visibility="gone">
-
-        <FrameLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:layout_marginTop="12dp"
-            android:layout_marginEnd="16dp"
-            android:layout_marginBottom="4dp">
-
-            <EditText
-                android:id="@+id/drawerSearch"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:background="@drawable/bg_search"
-                android:drawableStart="@drawable/ic_search"
-                android:drawablePadding="10dp"
-                android:hint="@string/search_hint"
-                android:imeOptions="actionGo|flagNoExtractUi"
-                android:importantForAutofill="no"
-                android:inputType="text|textNoSuggestions"
-                android:maxLines="1"
-                android:paddingStart="16dp"
-                android:paddingEnd="44dp"
-                android:textColor="@color/text"
-                android:textColorHint="@color/text_dim"
-                android:textSize="16sp" />
-
-            <ImageView
-                android:id="@+id/searchClear"
-                android:layout_width="44dp"
-                android:layout_height="48dp"
-                android:layout_gravity="end|center_vertical"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/search_clear"
-                android:scaleType="center"
-                android:src="@drawable/ic_close"
-                android:visibility="gone" />
-        </FrameLayout>
-
-        <TextView
-            android:id="@+id/searchEmpty"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:padding="24dp"
-            android:text="@string/search_empty"
-            android:textColor="@color/text_dim"
-            android:textSize="15sp"
-            android:visibility="gone" />
-
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/drawerList"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:clipToPadding="false"
-            android:fadeScrollbars="true"
-            android:paddingStart="8dp"
-            android:paddingEnd="8dp"
-            android:paddingBottom="16dp"
-            android:scrollbarStyle="outsideOverlay"
-            android:scrollbars="vertical" />
-    </LinearLayout>
 
     <!-- ===== Dossier ouvert ===== -->
     <FrameLayout
@@ -167,7 +92,7 @@
         </LinearLayout>
     </FrameLayout>
 
-    <!-- Barre du haut pendant un glisser : déposer l'icône pour la retirer ou désinstaller l'app -->
+    <!-- Barre du haut pendant un glisser : déposer l'icône pour masquer ou désinstaller l'app -->
     <LinearLayout
         android:id="@+id/dropBar"
         android:layout_width="match_parent"

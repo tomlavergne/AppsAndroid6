@@ -2,7 +2,11 @@
 <resources>
     <style name="Theme.Epure" parent="Theme.Material3.Dark.NoActionBar">
         <item name="colorPrimary">@color/accent</item>
-        <item name="colorSecondary">@color/accent</item>
+        <item name="colorSecondary">?attr/colorPrimary</item>
+        <!-- Curseur, poignées et surlignage : la couleur d'accent de la suite (voir core/ui) -->
+        <item name="colorAccent">?attr/colorPrimary</item>
+        <item name="colorControlActivated">?attr/colorPrimary</item>
+        <item name="android:textColorHighlight">@color/text_highlight</item>
         <!-- Le fond d'écran Android est dessiné derrière la fenêtre -->
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:windowShowWallpaper">true</item>

@@ -14,51 +14,38 @@ import androidx.appcompat.widget.PopupMenu
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import fr.epure.launcher.HomeActivity
 import fr.epure.launcher.data.AppEntry
+import fr.epure.launcher.data.LauncherState
 import fr.epure.launcher.data.Slot
 
 /** Menus de l'appui long : sur une app, ou sur le fond de l'accueil. */
 class AppMenu(private val home: HomeActivity) {
 
-    enum class Where { HOME, DRAWER, FOLDER }
+    enum class Where { HOME, FOLDER }
 
     private val state get() = home.state
 
-    fun showForApp(app: AppEntry, anchor: View, where: Where) {
+    fun showForApp(app: AppEntry, anchor: View) {
         val pm = PopupMenu(home, anchor, Gravity.NO_GRAVITY)
         val m = pm.menu
         val key = app.key
 
-        when (state.locate(key)) {
-            is Slot.Home -> m.add(0, FAV_REMOVE, 0, "Retirer de l'accueil")
-            is Slot.Folder -> {
-                m.add(0, FAV_REMOVE, 0, "Retirer du dossier")
-                m.add(0, FAV_ADD, 0, "Sortir sur l'accueil")
-            }
-            else -> m.add(0, FAV_ADD, 0, "Ajouter à l'accueil")
-        }
-
+        if (state.locate(key) is Slot.Folder) m.add(0, FAV_ADD, 0, "Sortir du dossier")
         m.add(0, RENAME, 3, "Renommer…")
-        if (key in state.hidden) m.add(0, UNHIDE, 4, "Afficher dans le tiroir")
-        else m.add(0, HIDE, 4, "Masquer du tiroir")
+        m.add(0, HIDE, 4, "Masquer")
         m.add(0, INFO, 5, "Infos de l'app")
         if (!app.isSystem) m.add(0, UNINSTALL, 6, "Désinstaller")
 
         pm.setOnMenuItemClickListener { item ->
             when (item.itemId) {
                 FAV_ADD -> {
-                    if (!state.addToHome(key, home.homeCapacity)) {
-                        home.toast("Plus de place sur l'accueil")
-                        return@setOnMenuItemClickListener true
-                    }
-                    if (where == Where.DRAWER) home.closeDrawer()
+                    state.addToHome(key, home.homeCapacity)
+                    home.closeFolder()
                 }
-                FAV_REMOVE -> state.remove(key)
                 RENAME -> { rename(app); return@setOnMenuItemClickListener true }
                 HIDE -> {
                     state.hide(key)
                     home.toast("Masquée. Appui long sur le fond de l'accueil pour la réafficher.")
                 }
-                UNHIDE -> state.unhide(key)
                 INFO -> { home.openAppInfo(app); return@setOnMenuItemClickListener true }
                 UNINSTALL -> {
                     home.uninstall(app)
@@ -78,15 +65,10 @@ class AppMenu(private val home: HomeActivity) {
         val pm = PopupMenu(home, anchor, Gravity.NO_GRAVITY)
         pm.menu.add(0, FOLDER_RENAME, 0, "Renommer…")
         pm.menu.add(0, FOLDER_DISSOLVE, 1, "Défaire le dossier")
-        pm.menu.add(0, FOLDER_DELETE, 2, "Supprimer le dossier")
         pm.setOnMenuItemClickListener { item ->
             when (item.itemId) {
                 FOLDER_RENAME -> { renameFolder(id); return@setOnMenuItemClickListener true }
                 FOLDER_DISSOLVE -> state.dissolveFolder(id, home.homeCapacity)
-                FOLDER_DELETE -> {
-                    state.removeFolder(id)
-                    home.toast("Dossier supprimé : ses apps restent dans le tiroir.")
-                }
             }
             home.save()
             home.render()
@@ -127,19 +109,16 @@ class AppMenu(private val home: HomeActivity) {
         val m = pm.menu
         m.add(0, WALLPAPER, 0, "Fond…")
         m.add(0, HIDDEN_LIST, 1, "Apps masquées (${state.hidden.size})").isEnabled = state.hidden.isNotEmpty()
-        m.add(0, COLUMNS, 2, if (state.columns == 4) "Passer à 5 colonnes" else "Passer à 4 colonnes")
+        m.add(0, COLUMNS, 2, "Colonnes : ${state.columns}…")
         m.add(0, LARGE_ICONS, 3, "Grandes icônes").apply { isCheckable = true; isChecked = state.largeIcons }
         m.add(0, LABELS, 4, "Noms sous les icônes").apply { isCheckable = true; isChecked = state.showLabels }
-        m.add(0, SYSTEM_SETTINGS, 5, "Réglages")
+        if (home.canToggleTheme()) m.add(0, THEME, 5, if (home.appsDark()) "Apps en mode clair" else "Apps en mode sombre")
+        m.add(0, SYSTEM_SETTINGS, 6, "Réglages")
         pm.setOnMenuItemClickListener { item ->
             when (item.itemId) {
                 WALLPAPER -> showBackgroundDialog()
                 HIDDEN_LIST -> showHiddenDialog()
-                COLUMNS -> {
-                    state.changeColumns(if (state.columns == 4) 5 else 4)
-                    home.save()
-                    home.render()
-                }
+                COLUMNS -> showColumnsDialog()
                 LARGE_ICONS -> {
                     state.largeIcons = !state.largeIcons
                     home.save()
@@ -150,11 +129,31 @@ class AppMenu(private val home: HomeActivity) {
                     home.save()
                     home.render()
                 }
+                THEME -> home.toggleAppsTheme()
                 SYSTEM_SETTINGS -> home.openSettings()
             }
             true
         }
         show(pm)
+    }
+
+    /** 2 à 5 colonnes : moins il y en a, plus les icônes sont grandes. */
+    private fun showColumnsDialog() {
+        val choices = (LauncherState.MIN_COLUMNS..LauncherState.MAX_COLUMNS).toList()
+        val labels = choices.map { n ->
+            "$n colonnes" + when (n) { 2 -> " (très grandes icônes)"; 3 -> " (grandes icônes)"; else -> "" }
+        }.toTypedArray()
+        MaterialAlertDialogBuilder(home)
+            .setTitle("Colonnes")
+            .setSingleChoiceItems(labels, choices.indexOf(state.columns)) { d, i ->
+                d.dismiss()
+                if (choices[i] == state.columns) return@setSingleChoiceItems
+                state.changeColumns(choices[i])
+                home.save()
+                home.render()
+            }
+            .setNegativeButton("Annuler", null)
+            .show()
     }
 
     private fun show(pm: PopupMenu) {
@@ -258,15 +257,12 @@ class AppMenu(private val home: HomeActivity) {
 
     private companion object {
         const val FAV_ADD = 1
-        const val FAV_REMOVE = 2
         const val RENAME = 4
         const val HIDE = 5
-        const val UNHIDE = 6
         const val INFO = 7
         const val UNINSTALL = 8
         const val FOLDER_RENAME = 30
         const val FOLDER_DISSOLVE = 31
-        const val FOLDER_DELETE = 32
         const val WALLPAPER = 20
 
         /** Teintes sombres, du noir absolu (écran éteint sur AMOLED) aux couleurs profondes. */
@@ -286,5 +282,6 @@ class AppMenu(private val home: HomeActivity) {
         const val SYSTEM_SETTINGS = 23
         const val LARGE_ICONS = 24
         const val LABELS = 25
+        const val THEME = 26
     }
 }

@@ -15,7 +15,7 @@ class Prefs(context: Context) {
             legacyFavorites = sp.getString(K_LEGACY_FAV, null),
             folders = sp.getString(K_FOLDERS, null),
         )
-        restoreColumns(sp.getInt(K_COLUMNS, 4).coerceIn(4, 5))
+        restoreColumns(sp.getInt(K_COLUMNS, 4).coerceIn(LauncherState.MIN_COLUMNS, LauncherState.MAX_COLUMNS))
         initialized = sp.getBoolean(K_INIT, false)
         largeIcons = sp.getBoolean(K_LARGE_ICONS, false)
         showLabels = sp.getBoolean(K_LABELS, true)

@@ -5,6 +5,8 @@ import android.app.ActivityOptions
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.LauncherApps
+import android.content.res.Configuration
+import android.content.res.Resources
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -13,20 +15,16 @@ import android.graphics.Rect
 import android.graphics.RectF
 import android.net.Uri
 import android.graphics.drawable.ColorDrawable
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.Process
 import android.os.UserHandle
 import android.view.GestureDetector
-import android.view.KeyEvent
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
-import android.text.Editable
-import android.text.TextWatcher
 import android.view.View
-import android.view.inputmethod.EditorInfo
-import android.view.inputmethod.InputMethodManager
 import android.view.WindowManager
 import android.view.animation.DecelerateInterpolator
 import android.widget.Toast
@@ -36,6 +34,7 @@ import androidx.appcompat.app.AppCompatDelegate
 import android.provider.Settings
 import fr.suite.core.ui.Accent
 import fr.suite.core.ui.SuiteTheme
+import fr.suite.core.ui.ThemeMode
 import androidx.appcompat.widget.PopupMenu
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
@@ -46,7 +45,6 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
 import fr.epure.launcher.data.AppEntry
 import fr.epure.launcher.data.AppRepository
-import fr.epure.launcher.data.AppSearch
 import fr.epure.launcher.data.Folder
 import fr.epure.launcher.data.LauncherState
 import fr.epure.launcher.data.Prefs
@@ -68,7 +66,6 @@ class HomeActivity : AppCompatActivity() {
     private lateinit var prefs: Prefs
     private lateinit var repo: AppRepository
     private lateinit var launcherApps: LauncherApps
-    private lateinit var drawerAdapter: AppAdapter
     private lateinit var gestures: GestureDetector
     private lateinit var menu: AppMenu
     private lateinit var drag: DragController
@@ -80,7 +77,15 @@ class HomeActivity : AppCompatActivity() {
 
     private var byKey: Map<String, AppEntry> = emptyMap()
     private var loadJob: Job? = null
-    private var drawerOpen = false
+
+    /** Page affichée de l'accueil, et nombre de pages. */
+    var page = 0
+        private set
+    var pages = 1
+        private set
+
+    /** Vrai pendant un glisser : une page vide de plus au bout, et pas de tassement des pages. */
+    var dragging = false
     private val collator = Collator.getInstance(Locale.FRENCH).apply { strength = Collator.PRIMARY }
 
     /** Menu ouvert (app ou launcher), pour le fermer quand un glisser commence. */
@@ -101,7 +106,6 @@ class HomeActivity : AppCompatActivity() {
         ViewCompat.setOnApplyWindowInsetsListener(b.root) { _, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             b.home.setPadding(bars.left, bars.top, bars.right, bars.bottom)
-            b.drawer.setPadding(bars.left, bars.top, bars.right, bars.bottom)
             b.dropBar.setPadding(b.dropBar.paddingLeft, bars.top + (8 * resources.displayMetrics.density).toInt(), b.dropBar.paddingRight, 0)
             insets
         }
@@ -115,13 +119,11 @@ class HomeActivity : AppCompatActivity() {
 
         drag = DragController(this, b).also { it.attach() }
         setupHome()
-        setupDrawer()
         setupFolderPanel()
-        setupSearch()
         setupGestures()
 
         onBackPressedDispatcher.addCallback(this) {
-            if (openFolderId != null) closeFolder() else if (drawerOpen) closeDrawer()
+            if (openFolderId != null) closeFolder() else goToPage(0)
         }
         launcherApps.registerCallback(packageCallback, Handler(Looper.getMainLooper()))
         reload()
@@ -130,6 +132,27 @@ class HomeActivity : AppCompatActivity() {
     override fun onDestroy() {
         launcherApps.unregisterCallback(packageCallback)
         super.onDestroy()
+    }
+
+    // ------------------------------------------------------------------ thème des apps
+
+    private val toggleTheme get() = Intent(TOGGLE_THEME).setPackage(AppRepository.SUITE_SETTINGS)
+
+    /** Réglages (récent) sait basculer le thème de la suite. Épure, lui, reste toujours sombre. */
+    fun canToggleTheme() = packageManager.queryBroadcastReceivers(toggleTheme, 0).isNotEmpty()
+
+    /** Les apps de la suite sont-elles en sombre ? (« Selon le système » : sombre seulement sur Android 10+ réglé en sombre.) */
+    fun appsDark() = when (SuiteTheme.themeMode(this)) {
+        ThemeMode.DARK -> true
+        ThemeMode.LIGHT -> false
+        ThemeMode.SYSTEM -> Build.VERSION.SDK_INT >= 29 &&
+            (Resources.getSystem().configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+    }
+
+    fun toggleAppsTheme() {
+        val dark = !appsDark()
+        sendBroadcast(toggleTheme.addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES))
+        Toast.makeText(this, if (dark) "Apps en mode sombre" else "Apps en mode clair", Toast.LENGTH_SHORT).show()
     }
 
     /** Couleur de la suite appliquée à la création ; changée dans Réglages, l'accueil est recréé. */
@@ -147,10 +170,8 @@ class HomeActivity : AppCompatActivity() {
 
     override fun onStop() {
         super.onStop()
-        // En revenant d'une app ouverte depuis le tiroir, on retrouve l'accueil.
         popup?.dismiss()
         closeFolder(animate = false)
-        if (drawerOpen) closeDrawer(animate = false)
     }
 
     /** Bouton Accueil pressé alors qu'on est déjà sur le launcher. */
@@ -158,7 +179,7 @@ class HomeActivity : AppCompatActivity() {
         super.onNewIntent(intent)
         popup?.dismiss()
         if (openFolderId != null) closeFolder()
-        else if (drawerOpen) closeDrawer()
+        else goToPage(0)
     }
 
     // ------------------------------------------------------------------ données
@@ -175,10 +196,10 @@ class HomeActivity : AppCompatActivity() {
         override fun onPackagesUnavailable(packageNames: Array<out String>, user: UserHandle, replacing: Boolean) = reload()
     }
 
-    /** Taille (grandes icônes ou non) des bitmaps actuellement chargés. */
-    private var loadedLarge: Boolean? = null
+    /** Taille en pixels des icônes actuellement chargées. */
+    private var loadedPx: Int? = null
 
-    private fun iconPx() = dp(if (state.largeIcons) 60 else 48)
+    private fun iconPx() = dp(state.iconDp)
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
@@ -186,7 +207,6 @@ class HomeActivity : AppCompatActivity() {
         loadJob?.cancel()
         loadJob = lifecycleScope.launch {
             val first = !state.initialized
-            val large = state.largeIcons
             val px = iconPx()
             val (list, defaults) = withContext(Dispatchers.Default) {
                 val l = repo.loadAll(px)
@@ -198,7 +218,7 @@ class HomeActivity : AppCompatActivity() {
             list.firstOrNull { it.pkg == AppRepository.SUITE_SETTINGS }?.let {
                 if (state.replacePackage(AppRepository.ANDROID_SETTINGS, it.key)) save()
             }
-            loadedLarge = large
+            loadedPx = px
             folderIcons.clear()
             if (defaults != null) {
                 // Posées par render() dès que la grille est mesurée.
@@ -214,8 +234,15 @@ class HomeActivity : AppCompatActivity() {
 
     fun labelOf(app: AppEntry) = state.labelFor(app.key, app.originalLabel)
 
-    /** Nombre de cases de l'accueil (0 tant que la grille n'est pas mesurée). */
-    val homeCapacity get() = b.grid.cellCount
+    /** Cases d'une page (0 tant que la grille n'est pas mesurée). */
+    val perPage get() = b.grid.cellCount
+
+    /** Cases utilisables : toutes les pages, plus une page vide pour ce qui arrive. */
+    val homeCapacity get() = perPage * (pages + 1)
+
+    /** Apps à montrer (non masquées), par ordre alphabétique : ordre de pose des nouvelles apps. */
+    private fun visibleKeys() =
+        apps.filter { it.key !in state.hidden }.sortedWith { x, y -> collator.compare(labelOf(x), labelOf(y)) }.map { it.key }
 
     /** Dernier fond appliqué (null = fond d'écran Android), pour ne toucher la fenêtre qu'en cas de changement. */
     private var appliedBackground: Int? = UNSET
@@ -248,22 +275,34 @@ class HomeActivity : AppCompatActivity() {
         }
     }
 
-    /** Redessine accueil et tiroir à partir de [state] et de la liste des apps. */
+    /**
+     * Redessine l'accueil à partir de [state] et de la liste des apps. Sans tiroir, toute app non masquée
+     * y est posée : les nouvelles vont dans les premières cases libres, quitte à ouvrir une page.
+     */
     fun render() {
         applyBackground()
         applyDisplaySettings()
         b.grid.columns = state.columns
-        (b.drawerList.layoutManager as GridLayoutManager).spanCount = state.columns
 
-        val capacity = homeCapacity
-        if (capacity > 0) {
-            val fitted = state.fitToCapacity(capacity)
-            val flushed = state.flushPending(capacity)
-            if (fitted || flushed) save()
+        val per = perPage
+        if (per > 0) {
+            var changed = false
+            if (apps.isNotEmpty()) {
+                changed = purgeGone()
+                val visible = visibleKeys()
+                changed = state.flushPending(per * state.pageCount(per, state.pending.size)) || changed
+                val incoming = visible.count { it !in state.hidden && state.locate(it) == null }
+                changed = state.arrange(visible, per * state.pageCount(per, incoming)) || changed
+            }
+            if (!dragging) changed = state.compactPages(per) || changed
+            if (changed) save()
+            pages = state.pageCount(per) + if (dragging) 1 else 0
+            page = page.coerceIn(0, pages - 1)
         }
+        val offset = page * per
         b.grid.cells.forEachIndexed { i, cell ->
             val v = cell.root
-            val value = state.home[i]
+            val value = state.home[offset + i]
             val folderId = LauncherState.folderIdOf(value)
             val folder = folderId?.let { state.folders[it] }
             val app = value?.let { byKey[it] }
@@ -290,15 +329,76 @@ class HomeActivity : AppCompatActivity() {
                 v.setOnLongClickListener(null)
             }
         }
-        b.emptyHint.isVisible = state.home.values.none { it in byKey || it.startsWith("folder:") } && apps.isNotEmpty()
+        showDots()
 
         // Dossier ouvert : contenu à jour, ou fermeture s'il a disparu (dissous, supprimé).
         openFolderId?.let { id ->
             val f = state.folders[id]
             if (f == null) closeFolder(animate = false) else fillFolder(id, f)
         }
+    }
 
-        refreshDrawer()
+    /**
+     * Oublie les apps posées qui ont disparu sans prévenir (masquées par l'administrateur, désactivées,
+     * désinstallées pendant que le lanceur ne tournait pas), ou dont l'activité a changé de nom :
+     * leurs cases redeviennent libres. Une app en cours de mise à jour reste installée, donc gardée.
+     */
+    private fun purgeGone(): Boolean {
+        val placed = state.home.values.filter { LauncherState.folderIdOf(it) == null } + state.folders.values.flatMap { it.apps }
+        val pkgsShown = apps.mapTo(HashSet()) { it.pkg }
+        val gone = placed.filter { key ->
+            if (key in byKey) return@filter false
+            val pkg = key.substringBefore('/')
+            pkg in pkgsShown || !installedAndEnabled(pkg)
+        }
+        gone.forEach { state.forgetKey(it) }
+        return gone.isNotEmpty()
+    }
+
+    private fun installedAndEnabled(pkg: String): Boolean = try {
+        packageManager.getApplicationInfo(pkg, 0).enabled
+    } catch (_: Exception) {
+        false
+    }
+
+    // ------------------------------------------------------------------ pages
+
+    /** Points de pages en bas de l'écran (seulement s'il y en a plusieurs). */
+    private fun showDots() {
+        val dots = b.pageDots
+        dots.isVisible = pages > 1
+        if (pages <= 1) return
+        if (dots.childCount != pages) {
+            dots.removeAllViews()
+            val size = dp(6)
+            repeat(pages) {
+                dots.addView(View(this).apply { setBackgroundResource(R.drawable.bg_dot) },
+                    android.widget.LinearLayout.LayoutParams(size, size).apply { setMargins(dp(4), 0, dp(4), 0) })
+            }
+        }
+        for (i in 0 until dots.childCount) dots.getChildAt(i).alpha = if (i == page) 1f else 0.35f
+    }
+
+    /** Passe à la page [target], en glissant dans le sens du geste. */
+    fun goToPage(target: Int, animate: Boolean = true) {
+        val t = target.coerceIn(0, pages - 1)
+        if (t == page) return
+        val dir = if (t > page) 1f else -1f
+        page = t
+        val g = b.grid
+        g.animate().cancel()
+        if (!animate || g.width == 0) {
+            g.translationX = 0f
+            g.alpha = 1f
+            render()
+            return
+        }
+        val shift = g.width * 0.25f
+        g.animate().translationX(-dir * shift).alpha(0f).setDuration(100).withEndAction {
+            render()
+            g.translationX = dir * shift
+            g.animate().translationX(0f).alpha(1f).setDuration(170).setInterpolator(DecelerateInterpolator()).withEndAction(null).start()
+        }.start()
     }
 
     // ------------------------------------------------------------------ vues
@@ -385,80 +485,22 @@ class HomeActivity : AppCompatActivity() {
     }
 
     /**
-     * Grandes icônes / noms : appliqués à la grille, au tiroir et au dossier. Les bitmaps
+     * Grandes icônes / noms : appliqués à la grille et aux dossiers. Les bitmaps
      * sont redessinés à la nouvelle taille (rechargement) pour rester nets.
      */
     private fun applyDisplaySettings() {
-        val large = state.largeIcons
-        b.grid.largeIcons = large
+        val large = state.iconDp > 48
+        b.grid.iconDp = state.iconDp
         b.grid.showLabels = state.showLabels
         val px = iconPx()
-        if (drawerAdapter.iconPx != px) {
-            for (a in listOf(drawerAdapter, folderAdapter)) {
-                a.iconPx = px
-                a.largeText = large
-            }
+        if (folderAdapter.iconPx != px) {
+            folderAdapter.iconPx = px
+            folderAdapter.largeText = large
         }
-        if (loadedLarge != null && loadedLarge != large) {
-            loadedLarge = large
+        if (loadedPx != null && loadedPx != px) {
+            loadedPx = px
             reload()
         }
-    }
-
-    // ------------------------------------------------------------------ tiroir et recherche
-
-    private val searchQuery get() = b.drawerSearch.text?.toString().orEmpty()
-
-    /** Liste du tiroir : apps non masquées, triées par nom, filtrées par la recherche. */
-    private fun refreshDrawer() {
-        val visible = apps.filter { it.key !in state.hidden }.sortedWith { x, y -> collator.compare(labelOf(x), labelOf(y)) }
-        val shown = AppSearch.filter(visible, searchQuery, ::labelOf)
-        drawerAdapter.submit(shown)
-        b.searchEmpty.isVisible = shown.isEmpty() && searchQuery.isNotBlank()
-        b.searchClear.isVisible = searchQuery.isNotEmpty()
-    }
-
-    private fun clearSearch() {
-        if (searchQuery.isNotEmpty()) b.drawerSearch.text = null
-        b.drawerSearch.clearFocus()
-        getSystemService(InputMethodManager::class.java)?.hideSoftInputFromWindow(b.drawerSearch.windowToken, 0)
-    }
-
-    private fun setupSearch() {
-        b.drawerSearch.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
-            override fun afterTextChanged(s: Editable?) {
-                refreshDrawer()
-                b.drawerList.scrollToPosition(0)
-            }
-        })
-        b.drawerSearch.setOnEditorActionListener { v, actionId, event ->
-            // Bouton « Aller » du clavier, ou touche Entrée d'un clavier physique.
-            val enter = event?.keyCode == KeyEvent.KEYCODE_ENTER && event.action == KeyEvent.ACTION_DOWN
-            if (actionId != EditorInfo.IME_ACTION_GO && !enter) return@setOnEditorActionListener false
-            val first = drawerAdapter.items.firstOrNull()
-            if (first != null && searchQuery.isNotBlank()) launch(first, v)
-            true
-        }
-        b.searchClear.setOnClickListener { b.drawerSearch.text = null }
-        // Faire défiler la liste range le clavier.
-        b.drawerList.addOnScrollListener(object : androidx.recyclerview.widget.RecyclerView.OnScrollListener() {
-            override fun onScrollStateChanged(rv: androidx.recyclerview.widget.RecyclerView, newState: Int) {
-                if (newState == androidx.recyclerview.widget.RecyclerView.SCROLL_STATE_DRAGGING && b.drawerSearch.hasFocus()) {
-                    b.drawerSearch.clearFocus()
-                    getSystemService(InputMethodManager::class.java)?.hideSoftInputFromWindow(b.drawerSearch.windowToken, 0)
-                }
-            }
-        })
-    }
-
-    private fun setupDrawer() {
-        drawerAdapter = AppAdapter(::labelOf, ::launch) { app, v -> drag.start(app, v, AppMenu.Where.DRAWER) }
-        b.drawerList.layoutManager = GridLayoutManager(this, state.columns)
-        b.drawerList.adapter = drawerAdapter
-        b.drawerList.setHasFixedSize(true)
-        b.drawerList.setItemViewCacheSize(24)
     }
 
     // ------------------------------------------------------------------ gestes
@@ -473,7 +515,7 @@ class HomeActivity : AppCompatActivity() {
 
             // Volet des notifications : ouvert pendant le glissement, sans attendre le lever du doigt.
             override fun onScroll(e1: MotionEvent?, e2: MotionEvent, dx: Float, dy: Float): Boolean {
-                if (e1 == null || swipeHandled || drawerOpen || popup != null || openFolderId != null) return false
+                if (e1 == null || swipeHandled || popup != null || openFolderId != null) return false
                 val down = e2.rawY - e1.rawY
                 if (down < notificationDistance || down < abs(e2.rawX - e1.rawX) * 1.5f) return false
                 swipeHandled = true
@@ -483,20 +525,20 @@ class HomeActivity : AppCompatActivity() {
 
             override fun onFling(e1: MotionEvent?, e2: MotionEvent, vx: Float, vy: Float): Boolean {
                 if (e1 == null || swipeHandled || popup != null || openFolderId != null) return false
+                val dx = e2.rawX - e1.rawX
                 val dy = e2.rawY - e1.rawY
-                if (abs(dy) < minDistance || abs(vy) < minVelocity || abs(vy) < abs(vx) * 1.5f) return false
-                if (drawerOpen) {
-                    if (dy > 0 && !b.drawerList.canScrollVertically(-1)) { closeDrawer(); return true }
-                } else if (dy < 0) {
-                    openDrawer(); return true
-                } else {
-                    expandNotifications(); return true
+                // Glisser à gauche ou à droite : page suivante ou précédente.
+                if (abs(dx) >= minDistance && abs(vx) >= minVelocity && abs(vx) > abs(vy) * 1.5f) {
+                    goToPage(page + if (dx < 0) 1 else -1)
+                    return true
                 }
-                return false
+                if (dy < minDistance || vy < minVelocity || abs(vy) < abs(vx) * 1.5f) return false
+                expandNotifications()
+                return true
             }
 
             override fun onLongPress(e: MotionEvent) {
-                if (drawerOpen || openFolderId != null || popup != null || hitsInteractive(e)) return
+                if (openFolderId != null || popup != null || hitsInteractive(e)) return
                 // Le menu s'ouvre au lever du doigt : ouvert sous le doigt, il prendrait le relâchement pour un choix.
                 b.root.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
                 pendingMenuAt = floatArrayOf(e.rawX, e.rawY)
@@ -545,44 +587,6 @@ class HomeActivity : AppCompatActivity() {
         }
     }
 
-    // ------------------------------------------------------------------ tiroir
-
-    fun openDrawer() {
-        if (drawerOpen) return
-        drawerOpen = true
-        popup?.dismiss()
-        val d = b.drawer
-        d.animate().cancel()
-        d.translationY = b.root.height * 0.12f
-        d.alpha = 0f
-        d.isVisible = true
-        d.animate().translationY(0f).alpha(1f).setDuration(220)
-            .setInterpolator(DecelerateInterpolator(2f)).withEndAction(null).start()
-        b.home.animate().alpha(0f).setDuration(160).start()
-    }
-
-    fun closeDrawer(animate: Boolean = true) {
-        if (!drawerOpen) return
-        drawerOpen = false
-        val d = b.drawer
-        d.animate().cancel()
-        b.home.animate().cancel()
-        b.drawerList.stopScroll()
-        clearSearch()
-        val done = Runnable {
-            d.isVisible = false
-            b.drawerList.scrollToPosition(0)
-        }
-        if (animate) {
-            d.animate().translationY(b.root.height * 0.12f).alpha(0f).setDuration(170)
-                .setInterpolator(DecelerateInterpolator()).withEndAction(done).start()
-            b.home.animate().alpha(1f).setDuration(200).start()
-        } else {
-            done.run()
-            b.home.alpha = 1f
-        }
-    }
-
     // ------------------------------------------------------------------ lancement
 
     fun launch(app: AppEntry, from: View) {
@@ -595,7 +599,7 @@ class HomeActivity : AppCompatActivity() {
         }
     }
 
-    fun showAppMenu(app: AppEntry, anchor: View, where: AppMenu.Where) = menu.showForApp(app, anchor, where)
+    fun showAppMenu(app: AppEntry, anchor: View) = menu.showForApp(app, anchor)
 
     fun uninstall(app: AppEntry) {
         start(Intent(Intent.ACTION_DELETE, Uri.fromParts("package", app.pkg, null)))
@@ -630,6 +634,8 @@ class HomeActivity : AppCompatActivity() {
     fun toast(msg: String) = Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
 
     private companion object {
+        /** Reçu par Réglages (ThemeToggleReceiver). */
+        const val TOGGLE_THEME = "fr.reglages.action.TOGGLE_THEME"
         /** Valeur sentinelle : aucun fond encore appliqué. */
         const val UNSET = 1
     }
