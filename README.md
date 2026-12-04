@@ -16,6 +16,7 @@ Apps Android à usage personnel, réunies dans un seul dépôt. Elles partagent 
 | Messages | [apps/messages](apps/messages) | App SMS et MMS par défaut (double SIM, envois programmés) |
 | Téléphone | [apps/phone](apps/phone) | App d'appel par défaut (journal, contacts, filtrage, double appel) |
 | Contacts | [apps/contacts](apps/contacts) | Carnet d'adresses (groupes, doublons, anniversaires, vCard) |
+| Calcul | [apps/calcul](apps/calcul) | Calculatrice (résultat en direct, %, mémoire, scientifique, historique) et convertisseur d'unités |
 | Galerie | [apps/galerie](apps/galerie) | Photos et vidéos par jour et par album (corbeille, partage, rotation, recadrage) |
 | Réglages | [apps/reglages](apps/reglages) | Thème et couleur de toute la suite, apps par défaut, notifications ; entrée dans les Paramètres d'Android une fois intégré |
 | Store | [apps/store](apps/store) | Installe et met à jour les apps de la suite (publication : `tools/store.py`) |

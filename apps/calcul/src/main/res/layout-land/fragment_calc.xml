@@ -1,0 +1,270 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg"
+    android:orientation="vertical"
+    android:paddingBottom="4dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="4dp"
+        android:paddingEnd="4dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/historyButton"
+            style="@style/L.IconButton"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:contentDescription="Historique"
+            app:icon="@drawable/ic_history" />
+
+
+        <TextView
+            android:id="@+id/memory"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp"
+            android:textAppearance="?attr/textAppearanceLabelLarge"
+            android:textColor="?attr/colorPrimary" />
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/sciToggle"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Scientifique" />
+    </LinearLayout>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:minHeight="80dp">
+
+        <LinearLayout
+            android:id="@+id/display"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="?attr/selectableItemBackground"
+            android:gravity="bottom|end"
+            android:orientation="vertical"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
+            android:paddingBottom="8dp">
+
+            <TextView
+                android:id="@+id/expression"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:gravity="bottom|end"
+                android:maxLines="3"
+                android:textColor="@color/on_bg"
+                app:autoSizeMaxTextSize="52sp"
+                app:autoSizeMinTextSize="20sp"
+                app:autoSizeTextType="uniform" />
+
+            <TextView
+                android:id="@+id/result"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="end"
+                android:maxLines="1"
+                android:minHeight="32dp"
+                android:textColor="@color/muted"
+                android:textSize="24sp" />
+        </LinearLayout>
+
+        <!-- Historique : par-dessus l'affichage, ouvert par le bouton en haut à gauche -->
+        <LinearLayout
+            android:id="@+id/historyPanel"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@color/surface"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="20dp">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Historique"
+                    android:textAppearance="?attr/textAppearanceTitleMedium"
+                    android:textColor="@color/on_bg" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/historyClear"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Effacer" />
+            </LinearLayout>
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1">
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/historyList"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent" />
+
+                <TextView
+                    android:id="@+id/historyEmpty"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:text="Aucun calcul pour l'instant"
+                    android:textAppearance="@style/L.Secondary" />
+            </FrameLayout>
+        </LinearLayout>
+    </FrameLayout>
+
+    <LinearLayout
+        android:id="@+id/memRow"
+        android:layout_width="match_parent"
+        android:layout_height="40dp"
+        android:orientation="horizontal"
+        android:paddingStart="3dp"
+        android:paddingEnd="3dp">
+        <com.google.android.material.button.MaterialButton android:id="@+id/kMc" style="@style/L.Key.Small" android:text="MC" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/kMr" style="@style/L.Key.Small" android:text="MR" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/kMplus" style="@style/L.Key.Small" android:text="M+" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/kMminus" style="@style/L.Key.Small" android:text="M−" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/keys"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="2.2"
+        android:orientation="horizontal"
+        android:paddingStart="3dp"
+        android:paddingEnd="3dp">
+
+    <LinearLayout
+        android:id="@+id/sci"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="0.8"
+        android:orientation="vertical">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:orientation="horizontal">
+            <com.google.android.material.button.MaterialButton android:id="@+id/kSecond" style="@style/L.Key.Small" android:text="2nde" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/kAngle" style="@style/L.Key.Small" android:text="DEG" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/kPi" style="@style/L.Key.Small" android:text="π" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/kE" style="@style/L.Key.Small" android:text="e" />
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:orientation="horizontal">
+            <com.google.android.material.button.MaterialButton android:id="@+id/kSin" style="@style/L.Key.Small" android:text="sin" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/kCos" style="@style/L.Key.Small" android:text="cos" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/kTan" style="@style/L.Key.Small" android:text="tan" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/kSqrt" style="@style/L.Key.Small" android:text="√" />
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:orientation="horizontal">
+            <com.google.android.material.button.MaterialButton android:id="@+id/kLn" style="@style/L.Key.Small" android:text="ln" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/kLog" style="@style/L.Key.Small" android:text="log" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/kSquare" style="@style/L.Key.Small" android:text="x²" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/kPow" style="@style/L.Key.Small" android:text="xʸ" />
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:orientation="horizontal">
+            <com.google.android.material.button.MaterialButton android:id="@+id/kOpen" style="@style/L.Key.Small" android:text="(" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/kClose" style="@style/L.Key.Small" android:text=")" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/kFact" style="@style/L.Key.Small" android:text="n!" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/kAns" style="@style/L.Key.Small" android:text="Rép" android:contentDescription="Dernier résultat" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/mainPad"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1.2"
+        android:orientation="vertical">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:orientation="horizontal">
+            <com.google.android.material.button.MaterialButton android:id="@+id/kClear" style="@style/L.Key.Op" android:text="C" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/kParen" style="@style/L.Key.Op" android:text="( )" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/kPercent" style="@style/L.Key.Op" android:text="%" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/kDiv" style="@style/L.Key.Op" android:text="÷" />
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:orientation="horizontal">
+            <com.google.android.material.button.MaterialButton android:id="@+id/k7" style="@style/L.Key" android:text="7" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/k8" style="@style/L.Key" android:text="8" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/k9" style="@style/L.Key" android:text="9" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/kMul" style="@style/L.Key.Op" android:text="×" />
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:orientation="horizontal">
+            <com.google.android.material.button.MaterialButton android:id="@+id/k4" style="@style/L.Key" android:text="4" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/k5" style="@style/L.Key" android:text="5" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/k6" style="@style/L.Key" android:text="6" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/kSub" style="@style/L.Key.Op" android:text="−" />
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:orientation="horizontal">
+            <com.google.android.material.button.MaterialButton android:id="@+id/k1" style="@style/L.Key" android:text="1" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/k2" style="@style/L.Key" android:text="2" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/k3" style="@style/L.Key" android:text="3" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/kAdd" style="@style/L.Key.Op" android:text="+" />
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:orientation="horizontal">
+            <com.google.android.material.button.MaterialButton android:id="@+id/kComma" style="@style/L.Key" android:text="," />
+            <com.google.android.material.button.MaterialButton android:id="@+id/k0" style="@style/L.Key" android:text="0" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/kBack" style="@style/L.Key" android:text="" app:icon="@drawable/ic_backspace" android:contentDescription="Effacer (appui long : tout effacer)" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/kEquals" style="@style/L.Key.Equals" android:text="=" />
+        </LinearLayout>
+    </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

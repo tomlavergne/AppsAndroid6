@@ -21,6 +21,7 @@ object Suite {
         SuiteApp("fr.seances", "Séances"),
         SuiteApp("fr.spotmarine", "Prévisions"),
         SuiteApp("fr.galerie", "Galerie"),
+        SuiteApp("fr.calcul", "Calcul"),
         SuiteApp(STORE, "Store"),
         SuiteApp(SELF, "Réglages"),
     )
