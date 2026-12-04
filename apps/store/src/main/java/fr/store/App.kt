@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 
 /** Téléchargement ou installation en cours pour une app. */
 sealed class Task {
@@ -51,6 +52,8 @@ class App : Application() {
     override fun onCreate() {
         super.onCreate()
         instance = this
+        // Avant les téléchargements : racines Let's Encrypt pour Android 6 et 7.0.
+        fr.store.data.TrustBundle.install(this)
         prefs = Prefs(this)
         prefs.applyTheme()
         fr.suite.core.ui.SuiteTheme.follow(this) { prefs.applyTheme() }
@@ -70,14 +73,16 @@ class App : Application() {
     suspend fun refresh(): Boolean = lock.withLock {
         _loading.value = true
         try {
-            val c = Repo.fetch(this, prefs.catalog)
+            // Appelé depuis l'interface : le réseau doit passer hors du fil principal.
+            val c = withContext(Dispatchers.IO) { Repo.fetch(this@App, prefs.catalog) }
             catalog = c
             prefs.lastCheck = System.currentTimeMillis()
             _error.value = null
             recompute()
             true
         } catch (e: Exception) {
-            _error.value = e.message ?: "Catalogue injoignable"
+            android.util.Log.w("Store", "Catalogue injoignable", e)
+            _error.value = e.message ?: e.javaClass.simpleName
             recompute()
             false
         } finally {
