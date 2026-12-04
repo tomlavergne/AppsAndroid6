@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cadre de visée de la caméra -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <stroke android:width="3dp" android:color="#FFFFFFFF" />
+    <corners android:radius="20dp" />
+</shape>
