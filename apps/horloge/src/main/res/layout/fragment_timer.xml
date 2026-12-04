@@ -1,0 +1,297 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <!-- Minuteur ou chrono -->
+    <com.google.android.material.button.MaterialButtonToggleGroup
+        android:id="@+id/mode"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="12dp"
+        app:selectionRequired="true"
+        app:singleSelection="true">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/modeTimer"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="120dp"
+            android:layout_height="wrap_content"
+            android:text="Minuteur" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/modeChrono"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="120dp"
+            android:layout_height="wrap_content"
+            android:text="Chrono" />
+    </com.google.android.material.button.MaterialButtonToggleGroup>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <!-- ===== Minuteur ===== -->
+        <FrameLayout
+            android:id="@+id/timerPane"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <!-- Réglage de la durée -->
+            <LinearLayout
+                android:id="@+id/timerSetup"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
+
+                <View
+                    android:layout_width="1dp"
+                    android:layout_height="0dp"
+                    android:layout_weight="1" />
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_horizontal"
+                        android:orientation="vertical">
+
+                        <NumberPicker
+                            android:id="@+id/pickH"
+                            android:layout_width="72dp"
+                            android:theme="@style/ThemeOverlay.Horloge.BigPicker"
+                            android:layout_height="wrap_content"
+                            android:contentDescription="Heures" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="h"
+                            android:textAppearance="@style/L.Secondary" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="16dp"
+                        android:layout_marginEnd="16dp"
+                        android:gravity="center_horizontal"
+                        android:orientation="vertical">
+
+                        <NumberPicker
+                            android:id="@+id/pickM"
+                            android:layout_width="72dp"
+                            android:theme="@style/ThemeOverlay.Horloge.BigPicker"
+                            android:layout_height="wrap_content"
+                            android:contentDescription="Minutes" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="min"
+                            android:textAppearance="@style/L.Secondary" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_horizontal"
+                        android:orientation="vertical">
+
+                        <NumberPicker
+                            android:id="@+id/pickS"
+                            android:layout_width="72dp"
+                            android:theme="@style/ThemeOverlay.Horloge.BigPicker"
+                            android:layout_height="wrap_content"
+                            android:contentDescription="Secondes" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="s"
+                            android:textAppearance="@style/L.Secondary" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- Durées courantes -->
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:orientation="horizontal">
+
+                    <Button android:id="@+id/p1" style="@style/L.Preset" android:text="1" />
+                    <Button android:id="@+id/p3" style="@style/L.Preset" android:text="3" />
+                    <Button android:id="@+id/p5" style="@style/L.Preset" android:text="5" />
+                    <Button android:id="@+id/p10" style="@style/L.Preset" android:text="10" />
+                    <Button android:id="@+id/p15" style="@style/L.Preset" android:text="15" />
+                    <Button android:id="@+id/p30" style="@style/L.Preset" android:text="30" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="minutes"
+                    android:textAppearance="@style/L.Secondary" />
+
+                <View
+                    android:layout_width="1dp"
+                    android:layout_height="0dp"
+                    android:layout_weight="1" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/timerStart"
+                    style="@style/L.Round.Main"
+                    android:layout_marginBottom="24dp"
+                    android:contentDescription="Démarrer"
+                    app:icon="@drawable/ic_play" />
+            </LinearLayout>
+
+            <!-- Minuteur lancé ou en pause -->
+            <LinearLayout
+                android:id="@+id/timerRun"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <View
+                    android:layout_width="1dp"
+                    android:layout_height="0dp"
+                    android:layout_weight="1" />
+
+                <FrameLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content">
+
+                    <com.google.android.material.progressindicator.CircularProgressIndicator
+                        android:id="@+id/timerProgress"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        app:indicatorSize="236dp"
+                        app:trackColor="@color/surface_high"
+                        app:trackCornerRadius="4dp"
+                        app:trackThickness="8dp" />
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:gravity="center_horizontal"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/timerLeft"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="sans-serif-light"
+                            android:fontFeatureSettings="tnum"
+                            android:textColor="@color/on_bg"
+                            android:textSize="52sp" />
+
+                        <TextView
+                            android:id="@+id/timerEnd"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textAppearance="@style/L.Secondary" />
+                    </LinearLayout>
+                </FrameLayout>
+
+                <View
+                    android:layout_width="1dp"
+                    android:layout_height="0dp"
+                    android:layout_weight="1" />
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="24dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/timerReset"
+                        style="@style/L.Round"
+                        android:contentDescription="Arrêter"
+                        app:icon="@drawable/ic_reset" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/timerPause"
+                        style="@style/L.Round.Main"
+                        android:layout_marginStart="24dp"
+                        android:layout_marginEnd="24dp"
+                        app:icon="@drawable/ic_pause" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/timerAdd"
+                        style="@style/L.Round"
+                        android:contentDescription="Ajouter une minute"
+                        android:text="+1"
+                        android:textColor="@color/on_bg"
+                        android:textSize="18sp" />
+                </LinearLayout>
+            </LinearLayout>
+        </FrameLayout>
+
+        <!-- ===== Chrono ===== -->
+        <LinearLayout
+            android:id="@+id/chronoPane"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/chronoTime"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="32dp"
+                android:layout_marginBottom="16dp"
+                android:fontFamily="sans-serif-light"
+                android:fontFeatureSettings="tnum"
+                android:textColor="@color/on_bg"
+                android:textSize="60sp" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/laps"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="24dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/chronoSide"
+                    style="@style/L.Round"
+                    app:icon="@drawable/ic_reset" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/chronoGo"
+                    style="@style/L.Round.Main"
+                    android:layout_marginStart="24dp"
+                    android:layout_marginEnd="88dp"
+                    app:icon="@drawable/ic_play" />
+            </LinearLayout>
+        </LinearLayout>
+    </FrameLayout>
+</LinearLayout>

@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Parent implicite des styles « L.* » -->
+    <style name="L" />
+
+    <!-- Thème commun de la suite (core/ui) ; couleur d'accent appliquée par-dessus au démarrage (voir Accent) -->
+    <style name="Theme.Horloge" parent="Theme.Suite" />
+
+    <!-- Écran de sonnerie : noir, plein écran, sans animation d'ouverture -->
+    <style name="Theme.Horloge.Ring">
+        <item name="android:windowBackground">@android:color/black</item>
+        <item name="android:statusBarColor">@android:color/black</item>
+        <item name="android:navigationBarColor">@android:color/black</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
+
+    <style name="L.Primary" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:textColor">@color/on_bg</item>
+    </style>
+
+    <style name="L.Secondary" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:textColor">@color/muted</item>
+    </style>
+
+    <style name="L.Header" parent="TextAppearance.Material3.TitleSmall">
+        <item name="android:textColor">?attr/colorPrimary</item>
+    </style>
+
+    <style name="L.IconButton" parent="Widget.Material3.Button.IconButton">
+        <item name="iconTint">@color/on_bg</item>
+        <item name="iconSize">24dp</item>
+        <item name="iconGravity">textStart</item>
+        <item name="iconPadding">0dp</item>
+    </style>
+
+    <!-- Ligne de réglage cliquable -->
+    <style name="L.Row">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">64dp</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:paddingStart">20dp</item>
+        <item name="android:paddingEnd">20dp</item>
+        <item name="android:paddingTop">10dp</item>
+        <item name="android:paddingBottom">10dp</item>
+    </style>
+
+    <!-- Boutons ronds du minuteur et du chrono -->
+    <style name="L.Round" parent="Widget.Material3.Button.TonalButton">
+        <item name="android:layout_width">64dp</item>
+        <item name="android:layout_height">64dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:padding">0dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="cornerRadius">32dp</item>
+        <item name="iconGravity">textStart</item>
+        <item name="iconPadding">0dp</item>
+        <item name="iconSize">28dp</item>
+        <item name="backgroundTint">@color/surface_high</item>
+        <item name="iconTint">@color/on_bg</item>
+    </style>
+
+    <style name="L.Round.Main">
+        <item name="android:layout_width">88dp</item>
+        <item name="android:layout_height">88dp</item>
+        <item name="cornerRadius">44dp</item>
+        <item name="iconSize">36dp</item>
+        <item name="backgroundTint">?attr/colorPrimary</item>
+        <item name="iconTint">?attr/colorOnPrimary</item>
+    </style>
+
+    <!-- Roues des heures et minutes : grands chiffres (la taille du thème s'impose au texte de la roue) -->
+    <style name="ThemeOverlay.Horloge.BigPicker" parent="">
+        <item name="android:textSize">34sp</item>
+    </style>
+
+    <!-- Durées courantes du minuteur (en minutes) -->
+    <style name="L.Preset" parent="Widget.Material3.Button.TonalButton">
+        <item name="android:layout_width">44dp</item>
+        <item name="android:layout_height">44dp</item>
+        <item name="android:layout_marginStart">3dp</item>
+        <item name="android:layout_marginEnd">3dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:padding">0dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:minHeight">0dp</item>
+        <item name="android:textSize">15sp</item>
+        <item name="cornerRadius">22dp</item>
+        <item name="backgroundTint">@color/surface_high</item>
+        <item name="android:textColor">@color/on_bg</item>
+    </style>
+</resources>

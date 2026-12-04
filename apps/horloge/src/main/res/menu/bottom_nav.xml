@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/nav_clock" android:icon="@drawable/ic_clock" android:title="Horloge" />
+    <item android:id="@+id/nav_alarms" android:icon="@drawable/ic_alarm_nav" android:title="Réveils" />
+    <item android:id="@+id/nav_timer" android:icon="@drawable/ic_timer_nav" android:title="Minuteur" />
+</menu>
