@@ -55,6 +55,33 @@
             android:name=".install.InstallReceiver"
             android:exported="false" />
 
+        <!-- Mode géré : le Store propriétaire de l'appareil (posé par adb, voir owner/Owner.kt) -->
+        <receiver
+            android:name=".owner.OwnerReceiver"
+            android:exported="true"
+            android:permission="android.permission.BIND_DEVICE_ADMIN">
+            <meta-data
+                android:name="android.app.device_admin"
+                android:resource="@xml/device_owner" />
+            <intent-filter>
+                <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Commandes de préparation par adb : DUMP, que seul le shell (ou le système) possède -->
+        <receiver
+            android:name=".owner.ProvisionReceiver"
+            android:exported="true"
+            android:permission="android.permission.DUMP"
+            tools:ignore="ProtectedPermissions">
+            <intent-filter>
+                <action android:name="fr.store.provision.STATUS" />
+                <action android:name="fr.store.provision.HIDE" />
+                <action android:name="fr.store.provision.UNHIDE" />
+                <action android:name="fr.store.provision.INSTALL" />
+            </intent-filter>
+        </receiver>
+
         <!-- Rapports de plantage des apps de la suite (permission signature, voir core/crash) -->
         <receiver
             android:name=".crash.CrashReceiver"

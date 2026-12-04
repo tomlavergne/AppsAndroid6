@@ -17,13 +17,15 @@ import fr.store.data.Entry
 import fr.store.data.Hash
 import fr.store.data.Net
 import fr.store.data.Release
+import fr.store.owner.Owner
 import java.io.File
 
 /**
  * Téléchargement, contrôles et installation par PackageInstaller.
  *
  * Installé en app privilégiée (/system/priv-app, image de l'intégrateur), le Store a
- * INSTALL_PACKAGES et installe sans rien demander. Sinon Android affiche sa confirmation.
+ * INSTALL_PACKAGES et installe sans rien demander ; de même quand il est propriétaire de l'appareil
+ * (mode géré, posé par adb, voir Owner). Sinon Android affiche sa confirmation.
  */
 object Installer {
     const val ACTION_STATUS = "fr.store.action.INSTALL_STATUS"
@@ -32,7 +34,7 @@ object Installer {
 
     /** Le Store peut installer et désinstaller sans confirmation. */
     fun privileged(ctx: Context) =
-        ctx.checkSelfPermission(Manifest.permission.INSTALL_PACKAGES) == PackageManager.PERMISSION_GRANTED
+        ctx.checkSelfPermission(Manifest.permission.INSTALL_PACKAGES) == PackageManager.PERMISSION_GRANTED || Owner.active(ctx)
 
     /** Installer est permis (sans compter la confirmation à chaque fois). */
     @Suppress("DEPRECATION")
@@ -110,6 +112,12 @@ object Installer {
         // Android ancien : la signature d'un fichier non installé n'est pas toujours lisible. L'empreinte
         // SHA-256 du catalogue a déjà été vérifiée, et Android refusera toute mise à jour mal signée.
         if (theirs != null && ours.isNotEmpty() && theirs != ours) error("App non signée par la suite : installation refusée")
+    }
+
+    /** Préparation par adb (mode géré) : installe un APK local tel quel, sans passer par le catalogue. */
+    fun installFile(ctx: Context, file: File) {
+        val info = ctx.packageManager.getPackageArchiveInfo(file.path, 0) ?: error("Fichier d'installation illisible")
+        commit(ctx, file, info.packageName, silent = true)
     }
 
     private fun commit(ctx: Context, file: File, pkg: String, silent: Boolean) {

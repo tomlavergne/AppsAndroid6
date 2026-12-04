@@ -3,6 +3,7 @@ package fr.store.ui
 import android.content.Intent
 import android.os.Bundle
 import android.text.InputType
+import android.view.View
 import android.widget.EditText
 import android.widget.FrameLayout
 import androidx.appcompat.app.AppCompatActivity
@@ -18,6 +19,7 @@ import fr.store.data.Catalog
 import fr.store.data.Hash
 import fr.store.databinding.ActivitySettingsBinding
 import fr.store.install.Installer
+import fr.store.owner.Owner
 import fr.store.work.UpdateWorker
 import fr.suite.core.ui.Accent
 import kotlinx.coroutines.launch
@@ -76,6 +78,7 @@ class SettingsActivity : AppCompatActivity() {
 
         showCatalog()
         b.catalog.setOnClickListener { editCatalog() }
+        b.managed.setOnClickListener { leaveManaged() }
 
         val certs = Installer.ownCerts(this)
         b.aboutValue.text = "Version ${BuildConfig.VERSION_NAME}\nClé de la suite (SHA-256) :\n" +
@@ -89,12 +92,30 @@ class SettingsActivity : AppCompatActivity() {
             Installer.allowed(this) -> "Autorisée, chaque installation se confirme"
             else -> "Non autorisée : touche pour l'activer dans les réglages d'Android"
         }
+        val managed = Owner.active(this)
+        b.managedHeader.visibility = if (managed) View.VISIBLE else View.GONE
+        b.managed.visibility = b.managedHeader.visibility
+        val hidden = prefs.hiddenApps.size
+        b.managedValue.text = "Le Store gère ce téléphone : mises à jour sans confirmation" +
+            if (hidden > 0) ", $hidden app${if (hidden > 1) "s" else ""} cachée${if (hidden > 1) "s" else ""}" else ""
         val n = Crashes.list(this).size
         b.reportsValue.text = when (n) {
             0 -> "Aucun"
             1 -> "1 rapport sur ce téléphone"
             else -> "$n rapports sur ce téléphone"
         }
+    }
+
+    /** Retour à un Store ordinaire, sans effacer le téléphone : les apps cachées réapparaissent. */
+    private fun leaveManaged() {
+        MaterialAlertDialogBuilder(this).setTitle("Quitter le mode géré ?")
+            .setMessage("Les apps cachées réapparaissent et chaque mise à jour devra se confirmer. Pour revenir au mode géré, il faudra repréparer le téléphone.")
+            .setNegativeButton("Annuler", null)
+            .setPositiveButton("Quitter") { _, _ ->
+                runCatching { Owner.release(this, prefs.hiddenApps) }
+                    .onSuccess { prefs.hiddenApps = emptySet(); onResume() }
+                    .onFailure { MaterialAlertDialogBuilder(this).setMessage("Impossible : ${it.message}").setPositiveButton("OK", null).show() }
+            }.show()
     }
 
     private fun showChannel() {

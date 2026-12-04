@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Propriétaire de l'appareil : aucune règle de verrouillage d'écran ou d'effacement, seulement la gestion des apps. -->
+<device-admin>
+    <uses-policies />
+</device-admin>

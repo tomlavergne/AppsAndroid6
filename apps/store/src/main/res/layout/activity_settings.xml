@@ -83,6 +83,13 @@
                 <TextView android:id="@+id/reportsValue" style="@style/L.SettingsSummary" />
             </LinearLayout>
 
+            <TextView android:id="@+id/managedHeader" style="@style/L.SettingsHeader" android:text="Téléphone géré" android:visibility="gone" />
+
+            <LinearLayout android:id="@+id/managed" style="@style/L.SettingsRow" android:visibility="gone">
+                <TextView style="@style/L.SettingsTitle" android:text="Quitter le mode géré" />
+                <TextView android:id="@+id/managedValue" style="@style/L.SettingsSummary" />
+            </LinearLayout>
+
             <TextView style="@style/L.SettingsHeader" android:text="Avancé" />
 
             <LinearLayout android:id="@+id/catalog" style="@style/L.SettingsRow">

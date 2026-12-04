@@ -65,4 +65,9 @@ class Prefs(ctx: Context) {
     var notified: String
         get() = sp.getString("notified", "")!!
         set(v) = sp.edit().putString("notified", v).apply()
+
+    /** Apps cachées en mode géré : à remontrer si le Store quitte ce mode. */
+    var hiddenApps: Set<String>
+        get() = sp.getStringSet("hidden_apps", emptySet())!!.toSet()
+        set(v) = sp.edit().putStringSet("hidden_apps", v).apply()
 }
