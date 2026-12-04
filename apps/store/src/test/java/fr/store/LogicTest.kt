@@ -43,6 +43,18 @@ class CatalogTest {
     }
 
     @Test
+    fun sections() {
+        fun e(name: String, cat: String) = Resolver.entry(contacts.copy(name = name, category = cat), Catalog.STABLE, 23, null)
+        val list = listOf(e("Notes", "Organisation"), e("Zèbre", ""), e("Appels", "Communication"), e("Tâches", "Organisation"), e("Jeu", "Jeux"))
+        val s = Resolver.sections(list, listOf("Communication", "Organisation"))
+        assertEquals(listOf("Communication", "Organisation", "Jeux", "Autres"), s.map { it.first })
+        assertEquals(listOf("Notes", "Tâches"), s[1].second.map { it.app.name })
+        val parsed = Catalog.parse("""{ "categories": ["A", "B"], "apps": [ { "package": "p", "category": "B", "releases": [] } ] }""")
+        assertEquals(listOf("A", "B"), parsed.categories)
+        assertEquals("B", parsed.apps.single().category)
+    }
+
+    @Test
     fun channels() {
         assertEquals(10L, Resolver.best(contacts, Catalog.STABLE, 23)?.versionCode)
         assertEquals(12L, Resolver.best(contacts, Catalog.BETA, 23)?.versionCode)

@@ -26,9 +26,17 @@ data class CatalogApp(
     val summary: String,
     val description: String,
     val releases: List<Release>,
+    /** Catégorie du Store (« Communication »…) ; vide = « Autres ». */
+    val category: String = "",
 )
 
-data class Catalog(val schema: Int, val crashUrl: String, val apps: List<CatalogApp>) {
+data class Catalog(
+    val schema: Int,
+    val crashUrl: String,
+    val apps: List<CatalogApp>,
+    /** Ordre d'affichage des catégories. */
+    val categories: List<String> = emptyList(),
+) {
     companion object {
         const val SCHEMA = 1
         const val STABLE = "stable"
@@ -46,6 +54,7 @@ data class Catalog(val schema: Int, val crashUrl: String, val apps: List<Catalog
                         name = a.optString("name", a.getString("package")),
                         summary = a.optString("summary"),
                         description = a.optString("description"),
+                        category = a.optString("category").trim(),
                         releases = a.optJSONArray("releases").objects().mapNotNull { r ->
                             runCatching {
                                 Release(
@@ -66,7 +75,7 @@ data class Catalog(val schema: Int, val crashUrl: String, val apps: List<Catalog
                     )
                 }.getOrNull()
             }
-            return Catalog(schema, root.optString("crashUrl"), apps)
+            return Catalog(schema, root.optString("crashUrl"), apps, root.optJSONArray("categories").strings())
         }
 
         private fun JSONArray?.objects(): List<JSONObject> =

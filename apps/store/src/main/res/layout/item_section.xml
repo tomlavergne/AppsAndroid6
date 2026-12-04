@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Titre d'une catégorie dans la liste des apps -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/title"
+    style="@style/L.SettingsHeader"
+    android:accessibilityHeading="true"
+    android:paddingTop="20dp" />

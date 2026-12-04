@@ -74,7 +74,9 @@ class App : Application() {
         _loading.value = true
         try {
             // Appelé depuis l'interface : le réseau doit passer hors du fil principal.
-            val c = withContext(Dispatchers.IO) { Repo.fetch(this@App, prefs.catalog) }
+            val c = withContext(Dispatchers.IO) {
+                Repo.fetch(this@App, prefs.catalog).also { runCatching { Repo.keepIcons(this@App, it) } }
+            }
             catalog = c
             prefs.lastCheck = System.currentTimeMillis()
             _error.value = null

@@ -56,4 +56,17 @@ object Resolver {
     }
 
     fun updates(entries: List<Entry>) = entries.filter { it.state == State.UPDATE }
+
+    const val OTHERS = "Autres"
+
+    /**
+     * Apps rangées par catégorie : dans l'ordre de [order] (celui du catalogue), puis les catégories
+     * inconnues par ordre alphabétique, et « Autres » (sans catégorie) à la fin. Apps par nom.
+     */
+    fun sections(entries: List<Entry>, order: List<String>): List<Pair<String, List<Entry>>> {
+        val groups = entries.groupBy { it.app.category.ifBlank { OTHERS } }
+        val rank = { c: String -> order.indexOf(c).let { if (it >= 0) it else if (c == OTHERS) Int.MAX_VALUE else order.size } }
+        return groups.keys.sortedWith(compareBy<String>(rank).thenBy { it.lowercase() })
+            .map { c -> c to groups.getValue(c).sortedBy { it.app.name.lowercase() } }
+    }
 }

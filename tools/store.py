@@ -6,6 +6,7 @@
     python3 tools/store.py withdraw <app> <versionCode>
     python3 tools/store.py bundle [apps…]
     python3 tools/store.py list
+    python3 tools/store.py sync [--dry-run]
 
 <app> = nom du dossier dans apps/ (contacts, phone…) ou nom de paquet (fr.contacts).
 Seules les apps qui ont un fichier apps/<app>/store.properties sont publiées.
@@ -38,6 +39,9 @@ SUITE_CERT = "fbc4c00203aac1dd000b8d4728c649e8131ffa1eef542db825b88fd7cef28204"
 
 # Fichiers dont dépend chaque app : une modification non commitée empêche de publier.
 SHARED = ["core", "build-logic", "gradle", "settings.gradle.kts", "build.gradle.kts", "gradle.properties"]
+
+# Catégories du Store, dans l'ordre d'affichage (clé « category » de store.properties).
+CATEGORIES = ["Communication", "Organisation", "Outils", "Multimédia", "Internet et cartes", "Sport et plein air", "Système"]
 
 # Permissions « dangereuses » qu'un intégrateur peut accorder d'avance aux apps système.
 DANGEROUS = {
@@ -198,6 +202,7 @@ def load_index():
 
 
 def save_index(index):
+    index["categories"] = CATEGORIES
     for a in index["apps"]:
         a["releases"].sort(key=lambda r: r["versionCode"], reverse=True)
     index["apps"].sort(key=lambda a: a["name"].lower())
@@ -218,6 +223,15 @@ def commit_index(message):
     run(["git", "add", "index.json"], cwd=STORE_REPO)
     run(["git", "commit", "-m", message], cwd=STORE_REPO)
     run(["git", "push"], cwd=STORE_REPO)
+
+
+def fiche(app, props):
+    """Champs de la fiche d'une app (store.properties), sans ses versions."""
+    category = props.get("category", "")
+    if category and category not in CATEGORIES:
+        die(f"Catégorie inconnue pour {app} : {category} (voir CATEGORIES dans tools/store.py)")
+    return dict(name=props.get("name", app), summary=props.get("summary", ""),
+                description=props.get("description", ""), category=category)
 
 
 def find_app(index, pkg):
@@ -289,7 +303,7 @@ def cmd_publish(args):
         if entry is None:
             entry = {"package": pkg, "releases": []}
             index["apps"].append(entry)
-        entry.update(name=props.get("name", a), summary=props.get("summary", ""), description=props.get("description", ""))
+        entry.update(fiche(a, props))
         for code, group in fresh.items():
             for variant, f, i in group:
                 abi = variant.split("/")[-1] if variant else None
@@ -361,6 +375,32 @@ def change_release(args, what):
     print(f"✓ {label} de {entry['name']} {rel['versionName']}")
     if what == "withdraw":
         print("  Pour corriger : commite un revert (ou le correctif), puis publie : le versionCode sera plus élevé.")
+
+
+def cmd_sync(args):
+    """Met à jour les fiches (nom, résumé, description, catégorie) du catalogue sans publier de version."""
+    if not STORE_REPO.joinpath(".git").exists():
+        die(f"Clone du catalogue introuvable : {STORE_REPO}")
+    run(["git", "pull", "--ff-only"], cwd=STORE_REPO)
+    index = load_index()
+    changed = []
+    for a, props in apps().items():
+        entry = find_app(index, props.get("package"))
+        if entry is None:
+            continue
+        new = fiche(a, props)
+        if any(entry.get(k) != v for k, v in new.items()):
+            entry.update(new)
+            changed.append(new["name"])
+    if not changed and index.get("categories") == CATEGORIES:
+        print("Fiches déjà à jour.")
+        return
+    if args.dry_run:
+        print(f"(essai : {', '.join(changed) or 'catégories'} à mettre à jour, rien d'envoyé)")
+        return
+    save_index(index)
+    commit_index("Fiches : " + (", ".join(changed) or "catégories"))
+    print(f"✓ Fiches mises à jour : {', '.join(changed) or 'catégories'}")
 
 
 def cmd_list(_args):
@@ -471,6 +511,8 @@ def main():
     b = sub.add_parser("bundle", help="paquet pour l'intégrateur (dist/)")
     b.add_argument("apps", nargs="*")
     sub.add_parser("list", help="versions publiées")
+    sy = sub.add_parser("sync", help="mettre à jour les fiches (nom, résumé, catégorie) sans nouvelle version")
+    sy.add_argument("--dry-run", action="store_true")
     args = p.parse_args()
     if args.cmd == "publish":
         cmd_publish(args)
@@ -478,6 +520,8 @@ def main():
         change_release(args, args.cmd)
     elif args.cmd == "bundle":
         cmd_bundle(args)
+    elif args.cmd == "sync":
+        cmd_sync(args)
     else:
         cmd_list(args)
 

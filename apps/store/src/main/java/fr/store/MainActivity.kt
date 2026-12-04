@@ -23,6 +23,7 @@ import fr.store.data.Entry
 import fr.store.data.Resolver
 import fr.store.databinding.ActivityMainBinding
 import fr.store.databinding.ItemAppBinding
+import fr.store.databinding.ItemSectionBinding
 import fr.store.databinding.ItemUpdateAllBinding
 import fr.store.install.Installer
 import fr.store.notif.Notifier
@@ -125,39 +126,66 @@ class MainActivity : AppCompatActivity() {
             .show()
     }
 
+    /** Lignes de la liste : bouton « Tout mettre à jour », titres des catégories, apps. */
+    private sealed interface Row {
+        object UpdateAll : Row
+        data class Section(val title: String) : Row
+        data class App(val entry: Entry) : Row
+    }
+
     private inner class Adapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+        private var rows: List<Row> = emptyList()
         private var entries: List<Entry> = emptyList()
         private var tasks: Map<String, Task> = emptyMap()
         private var updates = 0
 
         fun submit(e: List<Entry>, t: Map<String, Task>) {
             entries = e; tasks = t; updates = Resolver.updates(e).size
+            val sections = Resolver.sections(e, app.catalog?.categories.orEmpty())
+            // Pas de titre si le catalogue n'a pas de catégories (tout tombe dans « Autres »).
+            val titled = sections.any { it.first != Resolver.OTHERS }
+            rows = buildList {
+                if (updates > 1) add(Row.UpdateAll)
+                sections.forEach { (title, list) ->
+                    if (titled) add(Row.Section(title))
+                    list.forEach { add(Row.App(it)) }
+                }
+            }
             @Suppress("NotifyDataSetChanged") notifyDataSetChanged()
         }
 
-        private val header get() = updates > 1
-
-        override fun getItemCount() = entries.size + if (header) 1 else 0
-        override fun getItemViewType(position: Int) = if (header && position == 0) 0 else 1
+        override fun getItemCount() = rows.size
+        override fun getItemViewType(position: Int) = when (rows[position]) {
+            Row.UpdateAll -> 0
+            is Row.Section -> 2
+            is Row.App -> 1
+        }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
             val inf = LayoutInflater.from(parent.context)
-            return if (viewType == 0) object : RecyclerView.ViewHolder(ItemUpdateAllBinding.inflate(inf, parent, false).root) {}
-            else object : RecyclerView.ViewHolder(ItemAppBinding.inflate(inf, parent, false).root) {}
+            return when (viewType) {
+                0 -> object : RecyclerView.ViewHolder(ItemUpdateAllBinding.inflate(inf, parent, false).root) {}
+                2 -> object : RecyclerView.ViewHolder(ItemSectionBinding.inflate(inf, parent, false).root) {}
+                else -> object : RecyclerView.ViewHolder(ItemAppBinding.inflate(inf, parent, false).root) {}
+            }
         }
 
         override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-            if (getItemViewType(position) == 0) {
-                val h = ItemUpdateAllBinding.bind(holder.itemView)
-                val pending = Resolver.updates(entries)
-                h.updateAll.text = "Tout mettre à jour ($updates)"
-                h.updateAll.isEnabled = pending.any { !Ui.busy(tasks[it.pkg]) }
-                h.updateAll.setOnClickListener { Ui.install(this@MainActivity, pending) }
-                return
+            when (val row = rows[position]) {
+                Row.UpdateAll -> {
+                    val h = ItemUpdateAllBinding.bind(holder.itemView)
+                    val pending = Resolver.updates(entries)
+                    h.updateAll.text = "Tout mettre à jour ($updates)"
+                    h.updateAll.isEnabled = pending.any { !Ui.busy(tasks[it.pkg]) }
+                    h.updateAll.setOnClickListener { Ui.install(this@MainActivity, pending) }
+                }
+                is Row.Section -> ItemSectionBinding.bind(holder.itemView).title.text = row.title
+                is Row.App -> bindApp(ItemAppBinding.bind(holder.itemView), row.entry)
             }
-            val e = entries[position - if (header) 1 else 0]
+        }
+
+        private fun bindApp(h: ItemAppBinding, e: Entry) {
             val task = tasks[e.pkg]
-            val h = ItemAppBinding.bind(holder.itemView)
             val ctx = this@MainActivity
             h.name.text = e.app.name
             h.summary.text = e.app.summary
