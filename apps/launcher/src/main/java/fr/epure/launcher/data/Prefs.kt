@@ -20,6 +20,12 @@ class Prefs(context: Context) {
         largeIcons = sp.getBoolean(K_LARGE_ICONS, false)
         showLabels = sp.getBoolean(K_LABELS, true)
         backgroundColor = if (sp.contains(K_BG)) sp.getInt(K_BG, 0) or 0xFF000000.toInt() else null
+        // Version sans tiroir : « Masquer » servait à retirer une app de l'accueil. Avec le tiroir revenu,
+        // une app masquée n'apparaîtrait plus nulle part : au premier lancement, elles reviennent dans le tiroir.
+        if (!sp.getBoolean(K_DRAWER, false)) {
+            hidden.clear()
+            sp.edit().putBoolean(K_DRAWER, true).remove(K_HIDDEN).apply()
+        }
     }
 
     fun save(state: LauncherState) {
@@ -52,5 +58,7 @@ class Prefs(context: Context) {
         const val K_BG = "background"
         const val K_LARGE_ICONS = "large_icons"
         const val K_LABELS = "labels"
+        /** Apps masquées de la version sans tiroir déjà rendues au tiroir. */
+        const val K_DRAWER = "drawer_back"
     }
 }
