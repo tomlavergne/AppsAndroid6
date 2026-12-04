@@ -44,6 +44,7 @@ class MainActivity : AppCompatActivity() {
         b.sms.setOnClickListener { changeSms() }
         b.phone.setOnClickListener { changeDialer() }
         b.home.setOnClickListener { open(Intent(Settings.ACTION_HOME_SETTINGS)) }
+        b.browser.setOnClickListener { changeBrowser() }
         b.store.setOnClickListener {
             open(Intent().setClassName(Suite.STORE, "fr.store.ui.SettingsActivity"))
         }
@@ -105,6 +106,13 @@ class MainActivity : AppCompatActivity() {
         return r?.activityInfo?.packageName?.takeIf { it != "android" }
     }
 
+    /** Navigateur qui ouvre les liens sans demander ; null si Android propose le choix. */
+    private fun currentBrowser(): String? {
+        val view = Intent(Intent.ACTION_VIEW, Uri.parse("https://exemple.fr")).addCategory(Intent.CATEGORY_BROWSABLE)
+        val r = packageManager.resolveActivity(view, PackageManager.MATCH_DEFAULT_ONLY)
+        return r?.activityInfo?.packageName?.takeIf { it != "android" }
+    }
+
     private fun summary(current: String?, pkg: String) =
         Suite.defaultSummary(current, label(current), SuiteApp(pkg, Suite.name(pkg)!!))
 
@@ -125,6 +133,23 @@ class MainActivity : AppCompatActivity() {
         open(Intent(TelecomManager.ACTION_CHANGE_DEFAULT_DIALER).putExtra(TelecomManager.EXTRA_CHANGE_DEFAULT_DIALER_PACKAGE_NAME, Suite.PHONE))
     }
 
+    /**
+     * Android 7+ : écran des apps par défaut (une app ne peut demander le rôle de navigateur que pour elle-même).
+     * Android 6 : pas d'écran direct, le choix se fait au premier lien ouvert ou dans les réglages des applis.
+     */
+    private fun changeBrowser() {
+        if (currentBrowser() == Suite.BROWSER) return toast("Navigateur est déjà le navigateur par défaut")
+        if (Build.VERSION.SDK_INT >= 24) return defaultAppsScreen()
+        MaterialAlertDialogBuilder(this).setTitle("Navigateur par défaut")
+            .setMessage(
+                "Sur ce téléphone, le choix se fait à l'ouverture d'un lien : choisis Navigateur puis « Toujours ».\n\n" +
+                    "Il peut aussi se changer dans Réglages Android › Applis › ⚙ › Application de navigateur.",
+            )
+            .setPositiveButton("Réglages des applis") { _, _ -> open(Intent(Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS)) }
+            .setNegativeButton("Fermer", null)
+            .show()
+    }
+
     // --- Affichage ---
 
     private fun refresh() {
@@ -135,13 +160,16 @@ class MainActivity : AppCompatActivity() {
         val sms = installed(Suite.MESSAGES)
         val phone = installed(Suite.PHONE)
         val home = installed(Suite.LAUNCHER)
+        val browser = installed(Suite.BROWSER)
         b.sms.visibility = if (sms) View.VISIBLE else View.GONE
         b.phone.visibility = if (phone) View.VISIBLE else View.GONE
         b.home.visibility = if (home) View.VISIBLE else View.GONE
-        b.defaultsHeader.visibility = if (sms || phone || home) View.VISIBLE else View.GONE
+        b.browser.visibility = if (browser) View.VISIBLE else View.GONE
+        b.defaultsHeader.visibility = if (sms || phone || home || browser) View.VISIBLE else View.GONE
         if (sms) b.smsValue.text = summary(currentSms(), Suite.MESSAGES)
         if (phone) b.phoneValue.text = summary(currentDialer(), Suite.PHONE)
         if (home) b.homeValue.text = summary(currentHome(), Suite.LAUNCHER)
+        if (browser) b.browserValue.text = summary(currentBrowser(), Suite.BROWSER)
 
         // Notifications de chaque app de la suite installée.
         b.notifList.removeAllViews()

@@ -15,11 +15,18 @@
         <package android:name="fr.galerie" />
         <package android:name="fr.calcul" />
         <package android:name="fr.horloge" />
+        <package android:name="fr.navigateur" />
         <package android:name="fr.store" />
         <!-- App d'accueil, de SMS et de téléphone actuelles -->
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.HOME" />
+        </intent>
+        <!-- Navigateur par défaut actuel -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="https" />
         </intent>
     </queries>
 

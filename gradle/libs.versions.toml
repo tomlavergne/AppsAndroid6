@@ -19,6 +19,9 @@ maplibre = "13.8.0"
 okhttp = "4.12.0"
 junit = "4.13.2"
 json = "20250517"
+# Moteur du Navigateur : version à jour (Android 8+) et dernière version pour Android 6-7
+geckoview = "153.0.20260810162159"
+geckoview-legacy = "143.0.20251003115653"
 
 [libraries]
 material = { module = "com.google.android.material:material", version.ref = "material" }
@@ -40,6 +43,8 @@ maplibre = { module = "org.maplibre.gl:android-sdk-opengl", version.ref = "mapli
 okhttp = { module = "com.squareup.okhttp3:okhttp", version.ref = "okhttp" }
 junit = { module = "junit:junit", version.ref = "junit" }
 json = { module = "org.json:json", version.ref = "json" }
+geckoview = { module = "org.mozilla.geckoview:geckoview", version.ref = "geckoview" }
+geckoview-legacy = { module = "org.mozilla.geckoview:geckoview", version.ref = "geckoview-legacy" }
 # Pour les plugins maison (build-logic)
 android-gradlePlugin = { module = "com.android.tools.build:gradle", version.ref = "agp" }
 kotlin-gradlePlugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }

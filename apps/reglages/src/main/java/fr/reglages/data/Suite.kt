@@ -8,6 +8,7 @@ object Suite {
     const val LAUNCHER = "fr.epure.launcher"
     const val MESSAGES = "fr.messages"
     const val PHONE = "fr.telephone"
+    const val BROWSER = "fr.navigateur"
     const val STORE = "fr.store"
     const val SELF = "fr.reglages"
 
@@ -23,6 +24,7 @@ object Suite {
         SuiteApp("fr.galerie", "Galerie"),
         SuiteApp("fr.calcul", "Calcul"),
         SuiteApp("fr.horloge", "Horloge"),
+        SuiteApp(BROWSER, "Navigateur"),
         SuiteApp(STORE, "Store"),
         SuiteApp(SELF, "Réglages"),
     )

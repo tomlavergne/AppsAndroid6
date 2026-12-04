@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingBottom="8dp">
+
+    <!-- Actions de la page -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="64dp"
+        android:gravity="center"
+        android:orientation="horizontal">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/mBack"
+            style="@style/L.IconButton"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:contentDescription="Page précédente"
+            app:icon="@drawable/ic_back" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/mForward"
+            style="@style/L.IconButton"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:contentDescription="Page suivante"
+            app:icon="@drawable/ic_forward" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/mReload"
+            style="@style/L.IconButton"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:contentDescription="Actualiser"
+            app:icon="@drawable/ic_reload" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/mStar"
+            style="@style/L.IconButton"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:contentDescription="Favori"
+            app:icon="@drawable/ic_star_border" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/mShare"
+            style="@style/L.IconButton"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:contentDescription="Partager"
+            app:icon="@drawable/ic_share" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/outline_variant" />
+
+    <LinearLayout
+        android:id="@+id/rows"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical" />
+</LinearLayout>

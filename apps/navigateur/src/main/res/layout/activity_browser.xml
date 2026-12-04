@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg"
+    android:focusable="true"
+    android:focusableInTouchMode="true"
+    android:orientation="vertical">
+
+    <!-- Recherche dans la page -->
+    <LinearLayout
+        android:id="@+id/findBar"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:background="@color/surface"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="12dp"
+        android:visibility="gone">
+
+        <EditText
+            android:id="@+id/findText"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:background="@null"
+            android:hint="Rechercher dans la page"
+            android:imeOptions="actionSearch"
+            android:importantForAutofill="no"
+            android:inputType="text"
+            android:maxLines="1"
+            android:textColor="@color/on_bg"
+            android:textColorHint="@color/muted" />
+
+        <TextView
+            android:id="@+id/findCount"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="4dp"
+            android:textAppearance="@style/L.Secondary" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/findPrev"
+            style="@style/L.IconButton"
+            android:contentDescription="Précédent"
+            app:icon="@drawable/ic_up" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/findNext"
+            style="@style/L.IconButton"
+            android:contentDescription="Suivant"
+            app:icon="@drawable/ic_down" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/findClose"
+            style="@style/L.IconButton"
+            android:contentDescription="Fermer"
+            app:icon="@drawable/ic_close" />
+    </LinearLayout>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <org.mozilla.geckoview.GeckoView
+            android:id="@+id/gecko"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <!-- Page d'accueil d'un nouvel onglet -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/home"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@color/bg"
+            android:clipToPadding="false"
+            android:paddingTop="16dp"
+            android:paddingBottom="16dp"
+            android:visibility="gone" />
+
+        <!-- Suggestions pendant la saisie d'une adresse -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/suggestions"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@color/bg"
+            android:visibility="gone" />
+    </FrameLayout>
+
+    <com.google.android.material.progressindicator.LinearProgressIndicator
+        android:id="@+id/progress"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:indeterminate="false"
+        android:visibility="invisible"
+        app:trackColor="@android:color/transparent"
+        app:trackThickness="2dp" />
+
+    <!-- Barre d'adresse, en bas : à portée de pouce -->
+    <LinearLayout
+        android:id="@+id/bar"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:background="@color/surface"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="8dp"
+        android:paddingEnd="2dp">
+
+        <LinearLayout
+            android:id="@+id/urlBox"
+            android:layout_width="0dp"
+            android:layout_height="44dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_url"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp">
+
+            <ImageView
+                android:id="@+id/urlIcon"
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:layout_marginEnd="8dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_search"
+                app:tint="@color/muted" />
+
+            <EditText
+                android:id="@+id/url"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@null"
+                android:hint="Rechercher ou saisir une adresse"
+                android:imeOptions="actionGo|flagNoExtractUi"
+                android:importantForAutofill="no"
+                android:inputType="textUri"
+                android:maxLines="1"
+                android:selectAllOnFocus="true"
+                android:textColor="@color/on_bg"
+                android:textColorHint="@color/muted"
+                android:textSize="16sp" />
+
+            <ImageView
+                android:id="@+id/urlClear"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:contentDescription="Effacer"
+                android:padding="2dp"
+                android:src="@drawable/ic_close"
+                android:visibility="gone"
+                app:tint="@color/muted" />
+        </LinearLayout>
+
+        <FrameLayout
+            android:id="@+id/tabsButton"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Onglets">
+
+            <TextView
+                android:id="@+id/tabsCount"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_gravity="center"
+                android:background="@drawable/bg_tabs"
+                android:gravity="center"
+                android:textColor="@color/on_bg"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+        </FrameLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/menu"
+            style="@style/L.IconButton"
+            android:contentDescription="Menu"
+            app:icon="@drawable/ic_more" />
+    </LinearLayout>
+</LinearLayout>

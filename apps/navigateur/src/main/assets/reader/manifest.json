@@ -1,0 +1,11 @@
+{
+  "manifest_version": 2,
+  "name": "Lecture",
+  "version": "1.0",
+  "description": "Mode lecture du Navigateur : extrait l'article de la page avec Readability.",
+  "browser_specific_settings": { "gecko": { "id": "lecture@navigateur.fr" } },
+  "content_scripts": [
+    { "matches": ["http://*/*", "https://*/*"], "js": ["Readability.js", "reader.js"], "run_at": "document_idle" }
+  ],
+  "permissions": ["nativeMessaging", "nativeMessagingFromContent", "geckoViewAddons"]
+}

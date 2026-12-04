@@ -11,6 +11,10 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        // GeckoView (moteur de Firefox) pour le Navigateur : seulement les paquets de Mozilla
+        maven("https://maven.mozilla.org/maven2") {
+            content { includeGroupByRegex("org\\.mozilla\\..*") }
+        }
     }
 }
 rootProject.name = "AndroidSuite"
@@ -33,3 +37,4 @@ include(":apps:reglages")
 include(":apps:galerie")
 include(":apps:calcul")
 include(":apps:horloge")
+include(":apps:navigateur")

@@ -18,6 +18,7 @@ Apps Android à usage personnel, réunies dans un seul dépôt. Elles partagent 
 | Contacts | [apps/contacts](apps/contacts) | Carnet d'adresses (groupes, doublons, anniversaires, vCard) |
 | Calcul | [apps/calcul](apps/calcul) | Calculatrice (résultat en direct, %, mémoire, scientifique, historique) et convertisseur d'unités |
 | Horloge | [apps/horloge](apps/horloge) | Réveils (sonnerie au choix, rappel, jours), horloges du monde, minuteur et chrono avec tours |
+| Navigateur | [apps/navigateur](apps/navigateur) | Navigateur web sur le moteur de Firefox (onglets, navigation privée, favoris, bloqueur de pubs, téléchargements, mode lecture) |
 | Galerie | [apps/galerie](apps/galerie) | Photos et vidéos par jour et par album (corbeille, partage, rotation, recadrage) |
 | Réglages | [apps/reglages](apps/reglages) | Thème et couleur de toute la suite, apps par défaut, notifications ; entrée dans les Paramètres d'Android une fois intégré |
 | Store | [apps/store](apps/store) | Installe et met à jour les apps de la suite (publication : `tools/store.py`) |

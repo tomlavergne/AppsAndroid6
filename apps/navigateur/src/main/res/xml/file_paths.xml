@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fichiers téléchargés partagés avec les autres apps (avant Android 10) -->
+<paths>
+    <external-path name="downloads" path="Download/" />
+    <external-files-path name="app_downloads" path="Download/" />
+    <files-path name="internal_downloads" path="downloads/" />
+</paths>

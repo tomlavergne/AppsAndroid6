@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- L'app garde la palette par défaut du thème partagé (core/ui). -->
+<resources>
+    <color name="ic_launcher_background">#000000</color>
+    <!-- Onglets privés : barre d'adresse violette -->
+    <color name="private_bar">#3D2E66</color>
+    <color name="private_on">#E8E0FF</color>
+</resources>

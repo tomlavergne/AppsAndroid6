@@ -157,8 +157,10 @@ def select(names):
 
 
 def apks(app):
-    """[(abi ou None, chemin)] : un seul APK, ou un par processeur (Prévisions, à cause de MapLibre)."""
-    found = sorted((ROOT / "apps" / app / "build/outputs/apk/release").glob("*.apk"))
+    """[(variante ou None, chemin)] — variante = « abi » ou « saveur/abi » : un seul APK, ou un par processeur (Prévisions, à cause de MapLibre),
+    voire un par moteur et par processeur (Navigateur : saveurs legacy et current, dans apk/<saveur>/release)."""
+    out_dir = ROOT / "apps" / app / "build/outputs/apk"
+    found = sorted([*out_dir.glob("release/*.apk"), *out_dir.glob("*/release/*.apk")])
     if not found:
         die(f"APK release introuvable pour {app}")
     if len(found) == 1:
@@ -168,7 +170,8 @@ def apks(app):
         m = re.search(r"native-code: '([^']+)'\s*$", run([build_tools() / "aapt2", "dump", "badging", f]), re.M)
         if not m:
             die(f"Plusieurs APK pour {app}, mais l'architecture de {f.name} est illisible")
-        out.append((m.group(1), f))
+        flavor = f.parent.parent.name if f.parent.parent != out_dir else None
+        out.append((f"{flavor}/{m.group(1)}" if flavor else m.group(1), f))
     return out
 
 
@@ -255,43 +258,59 @@ def cmd_publish(args):
             c = cert(f)
             if c != SUITE_CERT:
                 die(f"{f.name} n'est pas signé avec la clé de la suite ({c})")
-            if (i["package"], i["versionCode"]) != (info["package"], info["versionCode"]):
-                die(f"Les APK de {a} n'ont pas le même paquet ou la même version")
-        pkg, code = info["package"], info["versionCode"]
+            if i["package"] != info["package"]:
+                die(f"Les APK de {a} n'ont pas le même paquet")
+        pkg = info["package"]
         if props.get("package") and props["package"] != pkg:
             die(f"store.properties de {a} annonce {props['package']}, l'APK est {pkg}")
         entry = find_app(index, pkg)
-        latest = max((r["versionCode"] for r in entry["releases"]), default=0) if entry else 0
-        if code <= latest:
-            print(f"= {props.get('name', a)} : version {code} déjà publiée, ignorée")
-            continue
         prev_commit = next((r.get("commit") for r in sorted(entry["releases"], key=lambda r: -r["versionCode"])), None) if entry else None
-        tag = f"{pkg}-{code}"
+        # Un groupe par versionCode : une seule version d'ordinaire, deux pour Navigateur (une par moteur,
+        # avec un minSdk différent). Le Store prend la plus haute que le téléphone accepte.
+        groups = {}
+        for (variant, f), i in zip(files, infos):
+            groups.setdefault(i["versionCode"], []).append((variant, f, i))
+        fresh = {}
+        for code, group in sorted(groups.items()):
+            min_sdk = group[0][2]["minSdk"]
+            if any(i["minSdk"] != min_sdk for _, _, i in group):
+                die(f"Les APK {code} de {a} n'ont pas le même minSdk")
+            # Déjà publiée ? On compare aux versions de même minSdk : celles d'un autre moteur ne comptent pas.
+            same = [r["versionCode"] for r in entry["releases"] if r["minSdk"] == min_sdk] if entry else []
+            if code <= max(same, default=0):
+                print(f"= {props.get('name', a)} : version {code} (Android API {min_sdk}+) déjà publiée, ignorée")
+            else:
+                fresh[code] = group
+        if not fresh:
+            continue
+        tag = f"{pkg}-{min(fresh)}"  # versionCode de base = nombre de commits : un tag par commit
         changes = changes_since(a, prev_commit)
         assets = []
         if entry is None:
             entry = {"package": pkg, "releases": []}
             index["apps"].append(entry)
         entry.update(name=props.get("name", a), summary=props.get("summary", ""), description=props.get("description", ""))
-        for abi, f in files:
-            asset = f"{pkg}-{code}" + (f"-{abi}" if abi else "") + ".apk"
-            release = {
-                "versionCode": code,
-                "versionName": info["versionName"],
-                "channel": "beta" if args.beta else "stable",
-                "minSdk": info["minSdk"],
-                "url": f"https://github.com/{repo}/releases/download/{tag}/{asset}",
-                "size": f.stat().st_size,
-                "sha256": sha256(f),
-                "date": datetime.date.today().isoformat(),
-                "commit": head,
-                "changes": changes,
-                "withdrawn": False,
-            }
-            if abi:
-                release["abi"] = abi
-            entry["releases"].append(release)
-            assets.append((asset, f))
+        for code, group in fresh.items():
+            for variant, f, i in group:
+                abi = variant.split("/")[-1] if variant else None
+                asset = f"{pkg}-{code}" + (f"-{abi}" if abi else "") + ".apk"
+                release = {
+                    "versionCode": code,
+                    "versionName": i["versionName"],
+                    "channel": "beta" if args.beta else "stable",
+                    "minSdk": i["minSdk"],
+                    "url": f"https://github.com/{repo}/releases/download/{tag}/{asset}",
+                    "size": f.stat().st_size,
+                    "sha256": sha256(f),
+                    "date": datetime.date.today().isoformat(),
+                    "commit": head,
+                    "changes": changes,
+                    "withdrawn": False,
+                }
+                if abi:
+                    release["abi"] = abi
+                entry["releases"].append(release)
+                assets.append((asset, f))
         published.append((props.get("name", a), info["versionName"], tag, assets, changes, args.beta))
 
     if not published:
@@ -377,7 +396,7 @@ def cmd_bundle(args):
                 # Un APK par processeur : l'intégrateur garde celui de son architecture.
                 prefix = f"variants/{abi}/" if abi else ""
                 z.write(f, f"{prefix}system/{folder}/Suite{name}/Suite{name}.apk")
-            where = f"`/system/{folder}/Suite{name}/`" + (" (choisir dans `variants/<abi>/`)" if files[0][0] else "")
+            where = f"`/system/{folder}/Suite{name}/`" + (" (choisir dans `variants/<variante>/`)" if files[0][0] else "")
             rows.append(f"| {props.get('name', a)} | `{pkg}` | {info['versionName']} ({info['versionCode']}) | {where} |")
             if PRIVILEGED.get(pkg):
                 perms = "\n".join(f'        <permission name="{p}" />' for p in PRIVILEGED[pkg])

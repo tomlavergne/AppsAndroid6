@@ -85,6 +85,11 @@
                 <TextView android:id="@+id/homeValue" style="@style/L.SettingsSummary" />
             </LinearLayout>
 
+            <LinearLayout android:id="@+id/browser" style="@style/L.SettingsRow">
+                <TextView style="@style/L.SettingsTitle" android:text="Navigateur" />
+                <TextView android:id="@+id/browserValue" style="@style/L.SettingsSummary" />
+            </LinearLayout>
+
             <TextView android:id="@+id/notifHeader" style="@style/L.SettingsHeader" android:text="Notifications" />
 
             <LinearLayout android:id="@+id/notifList" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
