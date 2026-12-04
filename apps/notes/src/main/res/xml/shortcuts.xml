@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Appui long sur l'icône (Android 7.1+) -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_note"
+        android:shortcutId="new_note"
+        android:shortcutShortLabel="@string/shortcut_note">
+        <intent
+            android:action="fr.notes.action.NEW_NOTE"
+            android:targetClass="fr.notes.ui.MainActivity"
+            android:targetPackage="fr.notes" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_list"
+        android:shortcutId="new_list"
+        android:shortcutShortLabel="@string/shortcut_list">
+        <intent
+            android:action="fr.notes.action.NEW_LIST"
+            android:targetClass="fr.notes.ui.MainActivity"
+            android:targetPackage="fr.notes" />
+    </shortcut>
+</shortcuts>

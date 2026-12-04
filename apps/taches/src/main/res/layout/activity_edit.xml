@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg"
+    android:orientation="vertical">
+
+    <!-- En-tête : retour (sans enregistrer), titre, Enregistrer -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="4dp"
+        android:paddingEnd="8dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/back"
+            style="@style/L.IconButton"
+            android:contentDescription="Retour"
+            app:icon="@drawable/ic_back" />
+
+        <TextView
+            android:id="@+id/heading"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textAppearance="?attr/textAppearanceTitleLarge"
+            android:textColor="@color/on_bg" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/save"
+            style="@style/L.IconButton"
+            android:contentDescription="Enregistrer"
+            app:icon="@drawable/ic_check"
+            app:iconTint="?attr/colorPrimary" />
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="24dp">
+
+            <EditText
+                android:id="@+id/name"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="20dp"
+                android:layout_marginEnd="20dp"
+                android:background="@null"
+                android:hint="Tâche"
+                android:importantForAutofill="no"
+                android:inputType="textCapSentences|textMultiLine"
+                android:paddingTop="12dp"
+                android:paddingBottom="12dp"
+                android:textAppearance="?attr/textAppearanceTitleLarge"
+                android:textColor="@color/on_bg"
+                android:textColorHint="@color/muted" />
+
+            <EditText
+                android:id="@+id/note"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="20dp"
+                android:layout_marginEnd="20dp"
+                android:background="@null"
+                android:drawableStart="@drawable/ic_text"
+                android:drawablePadding="20dp"
+                android:drawableTint="@color/muted"
+                android:gravity="top|start"
+                android:hint="Note"
+                android:importantForAutofill="no"
+                android:inputType="textCapSentences|textMultiLine"
+                android:minHeight="56dp"
+                android:paddingTop="12dp"
+                android:paddingBottom="12dp"
+                android:textAppearance="@style/L.Primary"
+                android:textColorHint="@color/muted" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="8dp"
+                android:background="@color/outline_variant" />
+
+            <LinearLayout android:id="@+id/listRow" style="@style/L.Row">
+                <ImageView style="@style/L.RowIcon" android:importantForAccessibility="no" android:src="@drawable/ic_list" />
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Liste" android:textAppearance="@style/L.Primary" />
+                    <TextView android:id="@+id/listValue" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textAppearance="@style/L.Secondary" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/dueRow" style="@style/L.Row">
+                <ImageView style="@style/L.RowIcon" android:importantForAccessibility="no" android:src="@drawable/ic_today" />
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Échéance" android:textAppearance="@style/L.Primary" />
+                    <TextView android:id="@+id/dueValue" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textAppearance="@style/L.Secondary" />
+                </LinearLayout>
+                <com.google.android.material.button.MaterialButton android:id="@+id/dueClear" style="@style/L.IconButton" android:contentDescription="Retirer l'échéance" app:icon="@drawable/ic_close" app:iconTint="@color/muted" />
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/remindRow" style="@style/L.Row">
+                <ImageView style="@style/L.RowIcon" android:importantForAccessibility="no" android:src="@drawable/ic_bell" />
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Rappel" android:textAppearance="@style/L.Primary" />
+                    <TextView android:id="@+id/remindValue" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textAppearance="@style/L.Secondary" />
+                </LinearLayout>
+                <com.google.android.material.button.MaterialButton android:id="@+id/remindClear" style="@style/L.IconButton" android:contentDescription="Retirer le rappel" app:icon="@drawable/ic_close" app:iconTint="@color/muted" />
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/repeatRow" style="@style/L.Row">
+                <ImageView style="@style/L.RowIcon" android:importantForAccessibility="no" android:src="@drawable/ic_repeat" />
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Répétition" android:textAppearance="@style/L.Primary" />
+                    <TextView android:id="@+id/repeatValue" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textAppearance="@style/L.Secondary" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/delete"
+                style="@style/Widget.Material3.Button.TextButton.Icon"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_marginTop="16dp"
+                android:text="Supprimer la tâche"
+                android:textColor="@color/error"
+                app:icon="@drawable/ic_delete"
+                app:iconTint="@color/error" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Tâches</string>
+    <string name="shortcut_task">Nouvelle tâche</string>
+    <string name="shortcut_today">Aujourd\'hui</string>
+</resources>

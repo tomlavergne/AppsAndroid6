@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Notes</string>
+    <string name="shortcut_note">Nouvelle note</string>
+    <string name="shortcut_list">Nouvelle liste</string>
+</resources>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Appui long sur l'icône (Android 7.1+) -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_task"
+        android:shortcutId="new_task"
+        android:shortcutShortLabel="@string/shortcut_task">
+        <intent
+            android:action="fr.taches.action.NEW"
+            android:targetClass="fr.taches.ui.MainActivity"
+            android:targetPackage="fr.taches" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_today"
+        android:shortcutId="today"
+        android:shortcutShortLabel="@string/shortcut_today">
+        <intent
+            android:action="fr.taches.action.TODAY"
+            android:targetClass="fr.taches.ui.MainActivity"
+            android:targetPackage="fr.taches" />
+    </shortcut>
+</shortcuts>
