@@ -20,16 +20,23 @@ import fr.epure.launcher.data.Slot
 /** Menus de l'appui long : sur une app, ou sur le fond de l'accueil. */
 class AppMenu(private val home: HomeActivity) {
 
-    enum class Where { HOME, FOLDER }
+    enum class Where { HOME, DRAWER, FOLDER }
 
     private val state get() = home.state
 
-    fun showForApp(app: AppEntry, anchor: View) {
+    fun showForApp(app: AppEntry, anchor: View, where: Where) {
         val pm = PopupMenu(home, anchor, Gravity.NO_GRAVITY)
         val m = pm.menu
         val key = app.key
 
-        if (state.locate(key) is Slot.Folder) m.add(0, FAV_ADD, 0, "Sortir du dossier")
+        when (state.locate(key)) {
+            is Slot.Home -> m.add(0, FAV_REMOVE, 0, "Retirer de l'accueil")
+            is Slot.Folder -> {
+                m.add(0, FAV_REMOVE, 0, "Retirer du dossier")
+                m.add(0, FAV_ADD, 0, "Sortir sur l'accueil")
+            }
+            else -> m.add(0, FAV_ADD, 0, "Ajouter à l'accueil")
+        }
         m.add(0, RENAME, 3, "Renommer…")
         m.add(0, HIDE, 4, "Masquer")
         m.add(0, INFO, 5, "Infos de l'app")
@@ -39,8 +46,9 @@ class AppMenu(private val home: HomeActivity) {
             when (item.itemId) {
                 FAV_ADD -> {
                     state.addToHome(key, home.homeCapacity)
-                    home.closeFolder()
+                    if (where == Where.DRAWER) home.closeDrawer() else home.closeFolder()
                 }
+                FAV_REMOVE -> state.remove(key)
                 RENAME -> { rename(app); return@setOnMenuItemClickListener true }
                 HIDE -> {
                     state.hide(key)
@@ -65,10 +73,15 @@ class AppMenu(private val home: HomeActivity) {
         val pm = PopupMenu(home, anchor, Gravity.NO_GRAVITY)
         pm.menu.add(0, FOLDER_RENAME, 0, "Renommer…")
         pm.menu.add(0, FOLDER_DISSOLVE, 1, "Défaire le dossier")
+        pm.menu.add(0, FOLDER_DELETE, 2, "Supprimer le dossier")
         pm.setOnMenuItemClickListener { item ->
             when (item.itemId) {
                 FOLDER_RENAME -> { renameFolder(id); return@setOnMenuItemClickListener true }
                 FOLDER_DISSOLVE -> state.dissolveFolder(id, home.homeCapacity)
+                FOLDER_DELETE -> {
+                    state.removeFolder(id)
+                    home.toast("Dossier supprimé : ses apps restent dans le tiroir.")
+                }
             }
             home.save()
             home.render()
@@ -257,12 +270,14 @@ class AppMenu(private val home: HomeActivity) {
 
     private companion object {
         const val FAV_ADD = 1
+        const val FAV_REMOVE = 2
         const val RENAME = 4
         const val HIDE = 5
         const val INFO = 7
         const val UNINSTALL = 8
         const val FOLDER_RENAME = 30
         const val FOLDER_DISSOLVE = 31
+        const val FOLDER_DELETE = 32
         const val WALLPAPER = 20
 
         /** Teintes sombres, du noir absolu (écran éteint sur AMOLED) aux couleurs profondes. */

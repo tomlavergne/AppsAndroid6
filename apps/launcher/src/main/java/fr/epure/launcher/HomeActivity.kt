@@ -22,9 +22,14 @@ import android.os.Looper
 import android.os.Process
 import android.os.UserHandle
 import android.view.GestureDetector
+import android.view.KeyEvent
 import android.view.HapticFeedbackConstants
+import android.text.Editable
+import android.text.TextWatcher
 import android.view.MotionEvent
 import android.view.View
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
 import android.view.WindowManager
 import android.view.animation.DecelerateInterpolator
 import android.widget.Toast
@@ -45,6 +50,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
 import fr.epure.launcher.data.AppEntry
 import fr.epure.launcher.data.AppRepository
+import fr.epure.launcher.data.AppSearch
 import fr.epure.launcher.data.Folder
 import fr.epure.launcher.data.LauncherState
 import fr.epure.launcher.data.Prefs
@@ -66,6 +72,7 @@ class HomeActivity : AppCompatActivity() {
     private lateinit var prefs: Prefs
     private lateinit var repo: AppRepository
     private lateinit var launcherApps: LauncherApps
+    private lateinit var drawerAdapter: AppAdapter
     private lateinit var gestures: GestureDetector
     private lateinit var menu: AppMenu
     private lateinit var drag: DragController
@@ -77,6 +84,7 @@ class HomeActivity : AppCompatActivity() {
 
     private var byKey: Map<String, AppEntry> = emptyMap()
     private var loadJob: Job? = null
+    private var drawerOpen = false
 
     /** Page affichée de l'accueil, et nombre de pages. */
     var page = 0
@@ -106,6 +114,7 @@ class HomeActivity : AppCompatActivity() {
         ViewCompat.setOnApplyWindowInsetsListener(b.root) { _, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             b.home.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            b.drawer.setPadding(bars.left, bars.top, bars.right, bars.bottom)
             b.dropBar.setPadding(b.dropBar.paddingLeft, bars.top + (8 * resources.displayMetrics.density).toInt(), b.dropBar.paddingRight, 0)
             insets
         }
@@ -119,11 +128,13 @@ class HomeActivity : AppCompatActivity() {
 
         drag = DragController(this, b).also { it.attach() }
         setupHome()
+        setupDrawer()
         setupFolderPanel()
+        setupSearch()
         setupGestures()
 
         onBackPressedDispatcher.addCallback(this) {
-            if (openFolderId != null) closeFolder() else goToPage(0)
+            if (openFolderId != null) closeFolder() else if (drawerOpen) closeDrawer() else goToPage(0)
         }
         launcherApps.registerCallback(packageCallback, Handler(Looper.getMainLooper()))
         reload()
@@ -172,6 +183,8 @@ class HomeActivity : AppCompatActivity() {
         super.onStop()
         popup?.dismiss()
         closeFolder(animate = false)
+        // En revenant d'une app ouverte depuis le tiroir, on retrouve l'accueil.
+        if (drawerOpen) closeDrawer(animate = false)
     }
 
     /** Bouton Accueil pressé alors qu'on est déjà sur le launcher. */
@@ -179,6 +192,7 @@ class HomeActivity : AppCompatActivity() {
         super.onNewIntent(intent)
         popup?.dismiss()
         if (openFolderId != null) closeFolder()
+        else if (drawerOpen) closeDrawer()
         else goToPage(0)
     }
 
@@ -240,9 +254,9 @@ class HomeActivity : AppCompatActivity() {
     /** Cases utilisables : toutes les pages, plus une page vide pour ce qui arrive. */
     val homeCapacity get() = perPage * (pages + 1)
 
-    /** Apps à montrer (non masquées), par ordre alphabétique : ordre de pose des nouvelles apps. */
-    private fun visibleKeys() =
-        apps.filter { it.key !in state.hidden }.sortedWith { x, y -> collator.compare(labelOf(x), labelOf(y)) }.map { it.key }
+    /** Apps du tiroir (non masquées), par ordre alphabétique. */
+    private fun drawerApps() =
+        apps.filter { it.key !in state.hidden }.sortedWith { x, y -> collator.compare(labelOf(x), labelOf(y)) }
 
     /** Dernier fond appliqué (null = fond d'écran Android), pour ne toucher la fenêtre qu'en cas de changement. */
     private var appliedBackground: Int? = UNSET
@@ -276,23 +290,21 @@ class HomeActivity : AppCompatActivity() {
     }
 
     /**
-     * Redessine l'accueil à partir de [state] et de la liste des apps. Sans tiroir, toute app non masquée
-     * y est posée : les nouvelles vont dans les premières cases libres, quitte à ouvrir une page.
+     * Redessine accueil et tiroir à partir de [state] et de la liste des apps. L'accueil ne garde que
+     * les apps qu'on y pose ; le tiroir les a toutes. Les pages s'ajoutent quand l'accueil déborde.
      */
     fun render() {
         applyBackground()
         applyDisplaySettings()
         b.grid.columns = state.columns
+        (b.drawerList.layoutManager as GridLayoutManager).spanCount = state.columns
 
         val per = perPage
         if (per > 0) {
             var changed = false
             if (apps.isNotEmpty()) {
                 changed = purgeGone()
-                val visible = visibleKeys()
                 changed = state.flushPending(per * state.pageCount(per, state.pending.size)) || changed
-                val incoming = visible.count { it !in state.hidden && state.locate(it) == null }
-                changed = state.arrange(visible, per * state.pageCount(per, incoming)) || changed
             }
             if (!dragging) changed = state.compactPages(per) || changed
             if (changed) save()
@@ -330,12 +342,15 @@ class HomeActivity : AppCompatActivity() {
             }
         }
         showDots()
+        b.emptyHint.isVisible = state.home.isEmpty() && apps.isNotEmpty()
 
         // Dossier ouvert : contenu à jour, ou fermeture s'il a disparu (dissous, supprimé).
         openFolderId?.let { id ->
             val f = state.folders[id]
             if (f == null) closeFolder(animate = false) else fillFolder(id, f)
         }
+
+        refreshDrawer()
     }
 
     /**
@@ -493,14 +508,71 @@ class HomeActivity : AppCompatActivity() {
         b.grid.iconDp = state.iconDp
         b.grid.showLabels = state.showLabels
         val px = iconPx()
-        if (folderAdapter.iconPx != px) {
-            folderAdapter.iconPx = px
-            folderAdapter.largeText = large
+        for (a in listOf(drawerAdapter, folderAdapter)) {
+            if (a.iconPx != px) {
+                a.iconPx = px
+                a.largeText = large
+            }
         }
         if (loadedPx != null && loadedPx != px) {
             loadedPx = px
             reload()
         }
+    }
+
+    // ------------------------------------------------------------------ tiroir et recherche
+
+    private val searchQuery get() = b.drawerSearch.text?.toString().orEmpty()
+
+    /** Liste du tiroir : apps non masquées, triées par nom, filtrées par la recherche. */
+    private fun refreshDrawer() {
+        val shown = AppSearch.filter(drawerApps(), searchQuery, ::labelOf)
+        drawerAdapter.submit(shown)
+        b.searchEmpty.isVisible = shown.isEmpty() && searchQuery.isNotBlank()
+        b.searchClear.isVisible = searchQuery.isNotEmpty()
+    }
+
+    private fun clearSearch() {
+        if (searchQuery.isNotEmpty()) b.drawerSearch.text = null
+        b.drawerSearch.clearFocus()
+        getSystemService(InputMethodManager::class.java)?.hideSoftInputFromWindow(b.drawerSearch.windowToken, 0)
+    }
+
+    private fun setupSearch() {
+        b.drawerSearch.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+            override fun afterTextChanged(s: Editable?) {
+                refreshDrawer()
+                b.drawerList.scrollToPosition(0)
+            }
+        })
+        b.drawerSearch.setOnEditorActionListener { v, actionId, event ->
+            // Bouton « Aller » du clavier, ou touche Entrée d'un clavier physique.
+            val enter = event?.keyCode == KeyEvent.KEYCODE_ENTER && event.action == KeyEvent.ACTION_DOWN
+            if (actionId != EditorInfo.IME_ACTION_GO && !enter) return@setOnEditorActionListener false
+            val first = drawerAdapter.items.firstOrNull()
+            if (first != null && searchQuery.isNotBlank()) launch(first, v)
+            true
+        }
+        b.searchClear.setOnClickListener { b.drawerSearch.text = null }
+        // Faire défiler la liste range le clavier.
+        b.drawerList.addOnScrollListener(object : androidx.recyclerview.widget.RecyclerView.OnScrollListener() {
+            override fun onScrollStateChanged(rv: androidx.recyclerview.widget.RecyclerView, newState: Int) {
+                if (newState == androidx.recyclerview.widget.RecyclerView.SCROLL_STATE_DRAGGING && b.drawerSearch.hasFocus()) {
+                    b.drawerSearch.clearFocus()
+                    getSystemService(InputMethodManager::class.java)?.hideSoftInputFromWindow(b.drawerSearch.windowToken, 0)
+                }
+            }
+        })
+    }
+
+    private fun setupDrawer() {
+        drawerAdapter = AppAdapter(::labelOf, ::launch) { app, v -> drag.start(app, v, AppMenu.Where.DRAWER) }
+        b.drawerList.layoutManager = GridLayoutManager(this, state.columns)
+        b.drawerList.adapter = drawerAdapter
+        b.drawerList.setHasFixedSize(true)
+        b.drawerList.setItemViewCacheSize(24)
     }
 
     // ------------------------------------------------------------------ gestes
@@ -515,7 +587,7 @@ class HomeActivity : AppCompatActivity() {
 
             // Volet des notifications : ouvert pendant le glissement, sans attendre le lever du doigt.
             override fun onScroll(e1: MotionEvent?, e2: MotionEvent, dx: Float, dy: Float): Boolean {
-                if (e1 == null || swipeHandled || popup != null || openFolderId != null) return false
+                if (e1 == null || swipeHandled || drawerOpen || popup != null || openFolderId != null) return false
                 val down = e2.rawY - e1.rawY
                 if (down < notificationDistance || down < abs(e2.rawX - e1.rawX) * 1.5f) return false
                 swipeHandled = true
@@ -527,18 +599,26 @@ class HomeActivity : AppCompatActivity() {
                 if (e1 == null || swipeHandled || popup != null || openFolderId != null) return false
                 val dx = e2.rawX - e1.rawX
                 val dy = e2.rawY - e1.rawY
+                if (drawerOpen) {
+                    // Tiroir : glisser vers le bas, en haut de la liste, le ferme.
+                    if (dy >= minDistance && vy >= minVelocity && abs(vy) >= abs(vx) * 1.5f && !b.drawerList.canScrollVertically(-1)) {
+                        closeDrawer(); return true
+                    }
+                    return false
+                }
                 // Glisser à gauche ou à droite : page suivante ou précédente.
                 if (abs(dx) >= minDistance && abs(vx) >= minVelocity && abs(vx) > abs(vy) * 1.5f) {
                     goToPage(page + if (dx < 0) 1 else -1)
                     return true
                 }
-                if (dy < minDistance || vy < minVelocity || abs(vy) < abs(vx) * 1.5f) return false
-                expandNotifications()
+                if (abs(dy) < minDistance || abs(vy) < minVelocity || abs(vy) < abs(vx) * 1.5f) return false
+                // Vers le haut : le tiroir ; vers le bas : les notifications.
+                if (dy < 0) openDrawer() else expandNotifications()
                 return true
             }
 
             override fun onLongPress(e: MotionEvent) {
-                if (openFolderId != null || popup != null || hitsInteractive(e)) return
+                if (drawerOpen || openFolderId != null || popup != null || hitsInteractive(e)) return
                 // Le menu s'ouvre au lever du doigt : ouvert sous le doigt, il prendrait le relâchement pour un choix.
                 b.root.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
                 pendingMenuAt = floatArrayOf(e.rawX, e.rawY)
@@ -587,6 +667,44 @@ class HomeActivity : AppCompatActivity() {
         }
     }
 
+    // ------------------------------------------------------------------ tiroir
+
+    fun openDrawer() {
+        if (drawerOpen) return
+        drawerOpen = true
+        popup?.dismiss()
+        val d = b.drawer
+        d.animate().cancel()
+        d.translationY = b.root.height * 0.12f
+        d.alpha = 0f
+        d.isVisible = true
+        d.animate().translationY(0f).alpha(1f).setDuration(220)
+            .setInterpolator(DecelerateInterpolator(2f)).withEndAction(null).start()
+        b.home.animate().alpha(0f).setDuration(160).start()
+    }
+
+    fun closeDrawer(animate: Boolean = true) {
+        if (!drawerOpen) return
+        drawerOpen = false
+        val d = b.drawer
+        d.animate().cancel()
+        b.home.animate().cancel()
+        b.drawerList.stopScroll()
+        clearSearch()
+        val done = Runnable {
+            d.isVisible = false
+            b.drawerList.scrollToPosition(0)
+        }
+        if (animate) {
+            d.animate().translationY(b.root.height * 0.12f).alpha(0f).setDuration(170)
+                .setInterpolator(DecelerateInterpolator()).withEndAction(done).start()
+            b.home.animate().alpha(1f).setDuration(200).start()
+        } else {
+            done.run()
+            b.home.alpha = 1f
+        }
+    }
+
     // ------------------------------------------------------------------ lancement
 
     fun launch(app: AppEntry, from: View) {
@@ -599,7 +717,7 @@ class HomeActivity : AppCompatActivity() {
         }
     }
 
-    fun showAppMenu(app: AppEntry, anchor: View) = menu.showForApp(app, anchor)
+    fun showAppMenu(app: AppEntry, anchor: View, where: AppMenu.Where) = menu.showForApp(app, anchor, where)
 
     fun uninstall(app: AppEntry) {
         start(Intent(Intent.ACTION_DELETE, Uri.fromParts("package", app.pkg, null)))

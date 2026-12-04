@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Épure</string>
-    <string name="drop_remove">Masquer</string>
+    <string name="empty_home">Glisse vers le haut pour voir toutes les apps,\npuis appui long sur une app pour la poser ici</string>
+    <string name="drop_remove">Retirer</string>
+    <string name="search_hint">Rechercher une app</string>
+    <string name="search_clear">Effacer la recherche</string>
+    <string name="search_empty">Aucune app ne correspond</string>
     <string name="drop_uninstall">Désinstaller</string>
 </resources>

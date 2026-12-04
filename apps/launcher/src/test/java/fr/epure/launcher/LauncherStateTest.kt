@@ -294,38 +294,22 @@ class FolderTest {
         assertEquals(mapOf(0 to "folder:1", 2 to a), r.home)
     }
 
-    // --- Accueil sans tiroir ---
+    // --- Masquer, pages, colonnes ---
 
-    @Test fun arrangePutsEveryVisibleAppOnHome() {
+    @Test fun hideRemovesFromHome() {
         val st = LauncherState()
-        st.home[1] = "b"
-        st.hide("h")
-        assertTrue(st.arrange(listOf("a", "b", "c", "h"), 8))
-        assertEquals(mapOf(0 to "a", 1 to "b", 2 to "c"), st.home.toMap())
-        assertFalse(st.arrange(listOf("a", "b", "c", "h"), 8))
-    }
-
-    @Test fun hideRemovesFromHomeAndUnhidePutsBack() {
-        val st = LauncherState()
-        st.arrange(listOf("a", "b"), 8)
+        st.home[0] = "a"; st.home[1] = "b"
         st.hide("a")
         assertEquals(mapOf(1 to "b"), st.home.toMap())
+        assertTrue("a" in st.hidden)
         st.unhide("a")
-        st.arrange(listOf("a", "b"), 8)
-        assertEquals(mapOf(0 to "a", 1 to "b"), st.home.toMap())
-    }
-
-    @Test fun appsInFoldersAreNotDuplicated() {
-        val st = LauncherState()
-        st.arrange(listOf("a", "b", "c"), 8)
-        st.combine("c", 0, 8)
-        assertFalse(st.arrange(listOf("a", "b", "c"), 8))
-        assertEquals(2, st.home.size)
+        assertFalse("a" in st.hidden)
+        assertEquals(null, st.locate("a")) // de retour dans le tiroir seulement
     }
 
     @Test fun pagesGrowAndCompact() {
         val st = LauncherState()
-        st.arrange((1..5).map { "a$it" }, 100)
+        (1..5).forEach { st.home[it - 1] = "a$it" }
         assertEquals(2, st.pageCount(4))
         assertEquals(1, st.pageCount(8))
         assertEquals(2, st.pageCount(5, incoming = 1))
@@ -339,7 +323,7 @@ class FolderTest {
 
     @Test fun twoToFiveColumnsWithMatchingIconSize() {
         val st = LauncherState()
-        st.arrange((1..8).map { "a$it" }, 100) // 2 rangées de 4
+        (1..8).forEach { st.home[it - 1] = "a$it" } // 2 rangées de 4
         st.changeColumns(2)
         assertEquals(2, st.columns)
         // Rangée 0 : a1 a2 ; rangée 1 : a5 a6 ; les autres vont dans les cases libres suivantes.

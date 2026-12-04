@@ -11,8 +11,8 @@ class Folder(var name: String, val apps: MutableList<String>)
 
 /**
  * Ce que l'utilisateur a choisi : position des apps et des dossiers sur l'accueil (case par case),
- * contenu des dossiers, renommages, apps masquées. Il n'y a pas de tiroir : toute app non masquée
- * est sur l'accueil ou dans un dossier (voir [arrange]). L'accueil a autant de pages que nécessaire ;
+ * contenu des dossiers, renommages, apps masquées. L'accueil ne garde que les apps qu'on y pose (le
+ * tiroir les a toutes, sauf les masquées). L'accueil a autant de pages que nécessaire ;
  * la case n° k est sur la page k / (cases par page). Une app est désignée par sa clé, le nom
  * de composant aplati « paquet/classe » ; une case qui contient un dossier vaut « folder:<id> ».
  * Une app n'occupe qu'un seul emplacement à la fois (case ou dossier).
@@ -61,7 +61,7 @@ class LauncherState {
         }
     }
 
-    /** Où se trouve l'app, ou null si elle n'est pas encore posée (ou masquée). */
+    /** Où se trouve l'app, ou null si elle n'est que dans le tiroir. */
     fun locate(key: String): Slot? =
         home.entries.firstOrNull { it.value == key }?.let { Slot.Home(it.key) }
             ?: folders.entries.firstOrNull { key in it.value.apps }?.let { Slot.Folder(it.key) }
@@ -145,13 +145,13 @@ class LauncherState {
         folders[id]?.name = if (clean.isNullOrEmpty()) DEFAULT_FOLDER_NAME else clean
     }
 
-    /** Supprime le dossier et sa case ; ses apps seront reposées par [arrange]. */
+    /** Supprime le dossier et sa case ; ses apps restent dans le tiroir. */
     fun removeFolder(id: String) {
         cellOfFolder(id)?.let { home.remove(it) }
         folders.remove(id)
     }
 
-    /** Défait le dossier : ses apps reprennent sa case puis les premières cases libres. */
+    /** Défait le dossier : ses apps reprennent sa case puis les premières cases libres (le reste va au tiroir). */
     fun dissolveFolder(id: String, capacity: Int) {
         val folder = folders[id] ?: return
         val cell = cellOfFolder(id)
@@ -208,7 +208,7 @@ class LauncherState {
         return true
     }
 
-    /** Retire l'app de l'accueil ou de son dossier (elle sera reposée par [arrange] si elle n'est pas masquée). */
+    /** Retire l'app de l'accueil ou de son dossier (elle reste dans le tiroir). */
     fun remove(key: String) {
         val from = locate(key)
         detach(key, from)
@@ -265,29 +265,13 @@ class LauncherState {
 
     fun labelFor(key: String, original: String): String = renames[key] ?: original
 
-    /** Masque l'app : elle quitte l'accueil (ou son dossier). */
+    /** Masque l'app : elle quitte le tiroir, et l'accueil (ou son dossier). */
     fun hide(key: String) {
         hidden.add(key)
         remove(key)
     }
 
-    // --- Accueil sans tiroir, en pages ---
-
-    /**
-     * Toutes les apps de [visible] (sauf masquées) sont sur l'accueil : celles qui n'y sont pas vont
-     * dans les premières cases libres, dans l'ordre de la liste ; les masquées en sont retirées.
-     * Renvoie vrai si quelque chose a changé.
-     */
-    fun arrange(visible: List<String>, capacity: Int): Boolean {
-        var changed = false
-        for (key in hidden.toList()) if (locate(key) != null) { remove(key); changed = true }
-        for (key in visible) {
-            if (key in hidden || locate(key) != null) continue
-            home[firstFreeCell(capacity) ?: break] = key
-            changed = true
-        }
-        return changed
-    }
+    // --- Pages de l'accueil ---
 
     /** Nombre de pages pour [perPage] cases par page, en gardant de quoi poser [incoming] éléments de plus. */
     fun pageCount(perPage: Int, incoming: Int = 0): Int {
