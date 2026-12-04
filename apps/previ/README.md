@@ -22,8 +22,9 @@ Le build release est signé avec la clé debug, ce qui permet de l'installer dir
 |---|---|
 | Vent, rafales, T°, pression, UV, ciel | Open-Meteo : ECMWF IFS 9 km, Météo-France AROME HD, NOAA GFS |
 | Houle, T° de l'eau, hauteur d'eau (marée) | Open-Meteo Marine |
-| Carte vectorielle (par défaut) | MapLibre (variante OpenGL ES, Android 6 n'a pas Vulkan) + tuiles vectorielles OpenFreeMap, style « dark » |
-| Carte classique (menu ⋮ → décocher « Carte vectorielle ») | osmdroid + Esri Dark Gray Canvas rendu à la densité de l'écran |
+| Carte vectorielle (par défaut sur les téléphones récents) | MapLibre (variante OpenGL ES, Android 6 n'a pas Vulkan) + tuiles vectorielles OpenFreeMap, style « dark » |
+| Carte classique (par défaut sur Android 7 et moins ou peu de mémoire ; réglage « Carte vectorielle ») | osmdroid + Esri Dark Gray Canvas rendu à la densité de l'écran (`core/map`) |
+| Stockage des tuiles | Si l'app Carte est installée, tuiles lues dans son stockage commun (`fr.carte.tiles`) : gardées une seule fois pour toute la suite. Sinon, cache propre à l'app |
 
 Aucune clé d'API n'est nécessaire.
 

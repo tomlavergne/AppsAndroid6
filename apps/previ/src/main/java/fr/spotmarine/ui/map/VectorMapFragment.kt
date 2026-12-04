@@ -341,14 +341,25 @@ class VectorMapFragment : BaseMapFragment(R.layout.fragment_map_vector) {
 
         @Volatile private var initialized = false
 
-        /** Initialise MapLibre une fois, avec un client HTTP qui connaît les racines ajoutées pour Android 6. */
+        /**
+         * Initialise MapLibre une fois, avec un client HTTP qui connaît les racines ajoutées pour Android 6
+         * et passe par le stockage de carte commun (app Carte) quand il existe.
+         */
         fun init(ctx: Context) {
             if (initialized) return
             MapLibre.getInstance(ctx)
             val tm = TrustBundle.trustManager
             val sf = TrustBundle.socketFactory
             if (tm != null && sf != null) {
-                HttpRequestUtil.setOkHttpClient(OkHttpClient.Builder().sslSocketFactory(sf, tm).build())
+                HttpRequestUtil.setOkHttpClient(
+                    OkHttpClient.Builder().sslSocketFactory(sf, tm).addInterceptor(fr.suite.core.map.SharedTiles.interceptor(ctx)).build(),
+                )
+            } else {
+                HttpRequestUtil.setOkHttpClient(OkHttpClient.Builder().addInterceptor(fr.suite.core.map.SharedTiles.interceptor(ctx)).build())
+            }
+            // Avec Carte, les tuiles sont gardées une seule fois dans son stockage commun : pas de second cache ici.
+            if (fr.suite.core.map.SharedTiles.available(ctx)) {
+                org.maplibre.android.offline.OfflineManager.getInstance(ctx).setMaximumAmbientCacheSize(0, null)
             }
             initialized = true
         }

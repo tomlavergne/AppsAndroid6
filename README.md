@@ -21,6 +21,7 @@ Apps Android à usage personnel, réunies dans un seul dépôt. Elles partagent 
 | Navigateur | [apps/navigateur](apps/navigateur) | Navigateur web sur le moteur de Firefox (onglets, navigation privée, favoris, bloqueur de pubs, téléchargements, mode lecture) |
 | Notes | [apps/notes](apps/notes) | Notes et listes à cocher (épinglées, colorées, recherche, archives, corbeille, export) |
 | Tâches | [apps/taches](apps/taches) | Tâches du jour, listes, échéances, rappels (« Fait », « Plus tard ») et répétitions |
+| Carte | [apps/carte](apps/carte) | Carte OpenStreetMap, position, recherche d'adresses, lieux, itinéraires, trajets GPX, zones hors ligne |
 | Galerie | [apps/galerie](apps/galerie) | Photos et vidéos par jour et par album (corbeille, partage, rotation, recadrage) |
 | Réglages | [apps/reglages](apps/reglages) | Thème et couleur de toute la suite, apps par défaut, notifications ; entrée dans les Paramètres d'Android une fois intégré |
 | Store | [apps/store](apps/store) | Installe et met à jour les apps de la suite (publication : `tools/store.py`) |

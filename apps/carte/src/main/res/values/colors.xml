@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">#000000</color>
+    <!-- Tracés sur la carte : trajets enregistrés en orange (lisible sur fond gris clair comme sombre) -->
+    <color name="track_line">#FF8A3D</color>
+</resources>

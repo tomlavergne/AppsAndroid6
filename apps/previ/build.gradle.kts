@@ -32,7 +32,7 @@ dependencies {
     implementation(libs.recyclerview)
     implementation(libs.swiperefresh)
     implementation(libs.work)
-    implementation(libs.osmdroid)
+    implementation(project(":core:map")) // carte classique (osmdroid) et stockage commun tenu par Carte
     implementation(libs.maplibre)
     implementation(libs.okhttp)
     testImplementation(libs.junit)

@@ -74,9 +74,9 @@ class Prefs(context: Context) {
         get() = sp.getBoolean("wifi_only", false)
         set(v) = sp.edit().putBoolean("wifi_only", v).apply()
 
-    /** Carte vectorielle MapLibre (true) ou raster osmdroid (false). */
+    /** Carte vectorielle MapLibre (true) ou raster osmdroid (false) ; raster par défaut sur les téléphones faibles. */
     var vectorMap: Boolean
-        get() = sp.getBoolean("vector_map", true)
+        get() = if (sp.contains("vector_map")) sp.getBoolean("vector_map", true) else fr.suite.core.map.MapMode.vectorByDefault(app)
         set(v) = sp.edit().putBoolean("vector_map", v).apply()
 
     var lastGridKey: String?

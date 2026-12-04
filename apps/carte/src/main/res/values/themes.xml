@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Parent implicite des styles « L.* » -->
+    <style name="L" />
+
+    <!-- Thème commun de la suite (core/ui) ; couleur d'accent appliquée par-dessus au démarrage (voir Accent) -->
+    <style name="Theme.Carte" parent="Theme.Suite" />
+
+    <style name="L.IconButton" parent="Widget.Material3.Button.IconButton">
+        <item name="iconTint">@color/on_bg</item>
+        <item name="iconSize">24dp</item>
+        <item name="iconGravity">textStart</item>
+        <item name="iconPadding">0dp</item>
+        <item name="android:layout_width">48dp</item>
+        <item name="android:layout_height">48dp</item>
+    </style>
+
+    <!-- Carte flottante au-dessus de la carte -->
+    <style name="L.Card" parent="Widget.Material3.CardView.Elevated">
+        <item name="cardBackgroundColor">@color/surface</item>
+        <item name="cardCornerRadius">24dp</item>
+        <item name="cardElevation">4dp</item>
+    </style>
+
+    <style name="L.Title" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:textColor">@color/on_bg</item>
+    </style>
+
+    <style name="L.Detail" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:textColor">@color/muted</item>
+    </style>
+</resources>

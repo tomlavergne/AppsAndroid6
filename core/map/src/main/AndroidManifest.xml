@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Stockage de carte commun, tenu par l'app Carte (fournisseur protégé par fr.suite.permission.SUITE) -->
+    <queries>
+        <package android:name="fr.carte" />
+    </queries>
+</manifest>

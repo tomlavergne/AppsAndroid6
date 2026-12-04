@@ -17,6 +17,7 @@ exifinterface = "1.4.1"
 osmdroid = "6.1.20"
 maplibre = "13.8.0"
 okhttp = "4.12.0"
+conscrypt = "2.5.3"
 junit = "4.13.2"
 json = "20250517"
 # Moteur du Navigateur : version à jour (Android 8+) et dernière version pour Android 6-7
@@ -41,6 +42,7 @@ exifinterface = { module = "androidx.exifinterface:exifinterface", version.ref =
 osmdroid = { module = "org.osmdroid:osmdroid-android", version.ref = "osmdroid" }
 maplibre = { module = "org.maplibre.gl:android-sdk-opengl", version.ref = "maplibre" }
 okhttp = { module = "com.squareup.okhttp3:okhttp", version.ref = "okhttp" }
+conscrypt = { module = "org.conscrypt:conscrypt-android", version.ref = "conscrypt" }
 junit = { module = "junit:junit", version.ref = "junit" }
 json = { module = "org.json:json", version.ref = "json" }
 geckoview = { module = "org.mozilla.geckoview:geckoview", version.ref = "geckoview" }

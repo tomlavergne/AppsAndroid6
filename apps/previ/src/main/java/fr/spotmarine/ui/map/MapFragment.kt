@@ -11,14 +11,18 @@ import org.osmdroid.events.DelayedMapListener
 import org.osmdroid.events.MapListener
 import org.osmdroid.events.ScrollEvent
 import org.osmdroid.events.ZoomEvent
-import org.osmdroid.tileprovider.MapTileProviderBasic
+import fr.suite.core.map.EsriTiles
+import fr.suite.core.map.SharedTiles
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.CustomZoomButtonsController
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.CopyrightOverlay
 import org.osmdroid.views.overlay.TilesOverlay
 
-/** Carte raster (osmdroid + tuiles Esri à la densité de l'écran) : légère, adaptée aux vieux téléphones. */
+/**
+ * Carte raster (osmdroid + tuiles Esri à la densité de l'écran) : légère, adaptée aux vieux téléphones.
+ * Tuiles lues dans le stockage commun de la suite (app Carte) quand elle est installée.
+ */
 class MapFragment : BaseMapFragment(R.layout.fragment_map) {
     private var map: MapView? = null
     private lateinit var field: FieldOverlay
@@ -31,7 +35,7 @@ class MapFragment : BaseMapFragment(R.layout.fragment_map) {
         val m = view.findViewById<MapView>(R.id.map)
         map = m
         m.apply {
-            setTileSource(if (dark) EsriTiles.darkBase(density) else EsriTiles.lightBase(density))
+            setTileProvider(SharedTiles.rasterProvider(ctx, EsriTiles.base(dark, density, 3, 13)))
             setMultiTouchControls(true)
             zoomController.setVisibility(CustomZoomButtonsController.Visibility.NEVER)
             isTilesScaledToDpi = false // tuiles déjà rendues à la densité de l'écran
@@ -54,7 +58,7 @@ class MapFragment : BaseMapFragment(R.layout.fragment_map) {
         field = FieldOverlay(ctx) { openSpot(it) }
         m.overlays.add(field)
         // Étiquettes (villes, côtes) au-dessus du champ coloré pour rester lisibles
-        m.overlays.add(TilesOverlay(MapTileProviderBasic(ctx, if (dark) EsriTiles.darkLabels(density) else EsriTiles.lightLabels(density)), ctx).apply {
+        m.overlays.add(TilesOverlay(SharedTiles.rasterProvider(ctx, EsriTiles.labels(dark, density, 3, 13)), ctx).apply {
             loadingBackgroundColor = Color.TRANSPARENT
             loadingLineColor = Color.TRANSPARENT
         })
