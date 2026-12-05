@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="4dp"
+        android:paddingEnd="4dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/back"
+            style="@style/L.IconButton"
+            android:contentDescription="Retour"
+            app:icon="@drawable/ic_back" />
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/edit"
+            style="@style/L.IconButton"
+            android:contentDescription="Modifier"
+            app:icon="@drawable/ic_edit" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/delete"
+            style="@style/L.IconButton"
+            android:contentDescription="Supprimer"
+            app:icon="@drawable/ic_delete" />
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="24dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:paddingStart="20dp"
+                android:paddingTop="8dp"
+                android:paddingEnd="20dp"
+                android:paddingBottom="12dp">
+
+                <View
+                    android:id="@+id/color"
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:layout_marginTop="8dp"
+                    android:layout_marginEnd="20dp" />
+
+                <TextView
+                    android:id="@+id/title"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:textAppearance="?attr/textAppearanceHeadlineSmall"
+                    android:textColor="@color/on_bg"
+                    android:textIsSelectable="true" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/L.Row" android:background="@null">
+                <ImageView style="@style/L.RowIcon" android:importantForAccessibility="no" android:src="@drawable/ic_time" />
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                    <TextView android:id="@+id/when" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textAppearance="@style/L.Primary" />
+                    <TextView android:id="@+id/repeat" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textAppearance="@style/L.Secondary" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/placeRow" style="@style/L.Row">
+                <ImageView style="@style/L.RowIcon" android:importantForAccessibility="no" android:src="@drawable/ic_place" />
+                <TextView android:id="@+id/place" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:textAppearance="@style/L.Primary" />
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/remindersRow" style="@style/L.Row" android:background="@null">
+                <ImageView style="@style/L.RowIcon" android:importantForAccessibility="no" android:src="@drawable/ic_bell" />
+                <TextView android:id="@+id/reminders" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:textAppearance="@style/L.Primary" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/L.Row" android:background="@null">
+                <ImageView style="@style/L.RowIcon" android:importantForAccessibility="no" android:src="@drawable/ic_month" />
+                <TextView android:id="@+id/calendar" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:textAppearance="@style/L.Primary" />
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/notesRow" style="@style/L.Row" android:background="@null" android:gravity="top">
+                <ImageView style="@style/L.RowIcon" android:importantForAccessibility="no" android:src="@drawable/ic_notes" />
+                <TextView android:id="@+id/notes" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:autoLink="web|email|phone" android:textAppearance="@style/L.Primary" android:textIsSelectable="true" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

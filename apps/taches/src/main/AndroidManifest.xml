@@ -45,6 +45,13 @@
             </intent-filter>
         </activity>
 
+        <!-- Tâches à échéance lues (et cochées) par Agenda ; seulement pour les apps de la suite -->
+        <provider
+            android:name=".data.TasksProvider"
+            android:authorities="fr.taches.tasks"
+            android:exported="true"
+            android:permission="fr.suite.permission.SUITE" />
+
         <receiver
             android:name=".alarm.ReminderReceiver"
             android:exported="false" />

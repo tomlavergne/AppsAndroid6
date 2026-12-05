@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Appui long sur l'icône (Android 7.1+) -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_add"
+        android:shortcutId="new_event"
+        android:shortcutShortLabel="@string/shortcut_event">
+        <intent
+            android:action="fr.agenda.action.NEW"
+            android:targetClass="fr.agenda.ui.MainActivity"
+            android:targetPackage="fr.agenda" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_today"
+        android:shortcutId="today"
+        android:shortcutShortLabel="@string/shortcut_today">
+        <intent
+            android:action="fr.agenda.action.TODAY"
+            android:targetClass="fr.agenda.ui.MainActivity"
+            android:targetPackage="fr.agenda" />
+    </shortcut>
+</shortcuts>

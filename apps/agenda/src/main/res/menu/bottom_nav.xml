@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/nav_month" android:icon="@drawable/ic_month" android:title="Mois" />
+    <item android:id="@+id/nav_week" android:icon="@drawable/ic_week" android:title="Semaine" />
+    <item android:id="@+id/nav_planning" android:icon="@drawable/ic_agenda" android:title="Planning" />
+</menu>

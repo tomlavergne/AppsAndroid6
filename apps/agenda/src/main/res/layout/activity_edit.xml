@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="4dp"
+        android:paddingEnd="12dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/close"
+            style="@style/L.IconButton"
+            android:contentDescription="Annuler"
+            app:icon="@drawable/ic_close" />
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/save"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Enregistrer" />
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="24dp">
+
+            <EditText
+                android:id="@+id/title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="20dp"
+                android:layout_marginEnd="20dp"
+                android:background="@null"
+                android:hint="Titre"
+                android:importantForAutofill="no"
+                android:inputType="textCapSentences"
+                android:maxLines="3"
+                android:paddingTop="8dp"
+                android:paddingBottom="12dp"
+                android:textAppearance="?attr/textAppearanceHeadlineSmall"
+                android:textColor="@color/on_bg"
+                android:textColorHint="@color/muted" />
+
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/surface_high" />
+
+            <!-- Journée entière -->
+            <LinearLayout style="@style/L.Row" android:id="@+id/allDayRow">
+                <ImageView style="@style/L.RowIcon" android:importantForAccessibility="no" android:src="@drawable/ic_time" />
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Toute la journée" android:textAppearance="@style/L.Primary" />
+                <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/allDay" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+            </LinearLayout>
+
+            <!-- Début et fin : date à gauche, heure à droite -->
+            <LinearLayout android:layout_width="match_parent" android:layout_height="48dp" android:orientation="horizontal" android:paddingStart="64dp" android:paddingEnd="12dp">
+                <TextView android:id="@+id/startDate" style="@style/L.Pick" android:layout_width="0dp" android:layout_weight="1" />
+                <TextView android:id="@+id/startTime" style="@style/L.Pick" android:layout_width="wrap_content" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="48dp" android:orientation="horizontal" android:paddingStart="64dp" android:paddingEnd="12dp">
+                <TextView android:id="@+id/endDate" style="@style/L.Pick" android:layout_width="0dp" android:layout_weight="1" />
+                <TextView android:id="@+id/endTime" style="@style/L.Pick" android:layout_width="wrap_content" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/L.Row" android:id="@+id/repeatRow">
+                <ImageView style="@style/L.RowIcon" android:importantForAccessibility="no" android:src="@drawable/ic_repeat" />
+                <TextView android:id="@+id/repeat" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:textAppearance="@style/L.Primary" />
+            </LinearLayout>
+
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/surface_high" />
+
+            <LinearLayout style="@style/L.Row" android:id="@+id/calendarRow">
+                <View android:id="@+id/calendarColor" android:layout_width="16dp" android:layout_height="16dp" android:layout_marginStart="4dp" android:layout_marginEnd="24dp" />
+                <TextView android:id="@+id/calendar" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:textAppearance="@style/L.Primary" />
+            </LinearLayout>
+
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/surface_high" />
+
+            <!-- Rappels : une ligne par rappel (touchée : retirer), puis « Ajouter un rappel » -->
+            <LinearLayout android:id="@+id/reminders" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+            <LinearLayout style="@style/L.Row" android:id="@+id/addReminder">
+                <ImageView style="@style/L.RowIcon" android:importantForAccessibility="no" android:src="@drawable/ic_bell" />
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Ajouter un rappel" android:textAppearance="@style/L.Secondary" />
+            </LinearLayout>
+
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/surface_high" />
+
+            <LinearLayout style="@style/L.Row" android:background="@null">
+                <ImageView style="@style/L.RowIcon" android:importantForAccessibility="no" android:src="@drawable/ic_place" />
+                <EditText android:id="@+id/place" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:background="@null" android:hint="Lieu" android:importantForAutofill="no" android:inputType="textCapSentences|textPostalAddress" android:textAppearance="@style/L.Primary" android:textColorHint="@color/muted" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/L.Row" android:background="@null" android:gravity="top">
+                <ImageView style="@style/L.RowIcon" android:importantForAccessibility="no" android:src="@drawable/ic_notes" />
+                <EditText android:id="@+id/notes" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:background="@null" android:gravity="top" android:hint="Notes" android:importantForAutofill="no" android:inputType="textCapSentences|textMultiLine" android:minLines="2" android:textAppearance="@style/L.Primary" android:textColorHint="@color/muted" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>
