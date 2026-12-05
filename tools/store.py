@@ -231,7 +231,8 @@ def fiche(app, props):
     if category and category not in CATEGORIES:
         die(f"Catégorie inconnue pour {app} : {category} (voir CATEGORIES dans tools/store.py)")
     return dict(name=props.get("name", app), summary=props.get("summary", ""),
-                description=props.get("description", ""), category=category)
+                description=props.get("description", ""), category=category,
+                removable=props.get("removable", "true").lower() != "false")
 
 
 def find_app(index, pkg):

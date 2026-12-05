@@ -40,7 +40,7 @@ class AppMenu(private val home: HomeActivity) {
         m.add(0, RENAME, 3, "Renommer…")
         m.add(0, HIDE, 4, "Masquer")
         m.add(0, INFO, 5, "Infos de l'app")
-        if (!app.isSystem) m.add(0, UNINSTALL, 6, "Désinstaller")
+        if (app.uninstallable) m.add(0, UNINSTALL, 6, "Désinstaller")
 
         pm.setOnMenuItemClickListener { item ->
             when (item.itemId) {

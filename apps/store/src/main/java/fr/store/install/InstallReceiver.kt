@@ -26,6 +26,7 @@ class InstallReceiver : BroadcastReceiver() {
             PackageInstaller.STATUS_SUCCESS -> {
                 app.setTask(pkg, null)
                 app.recompute()
+                app.catalog?.let { app.protect(it) }
                 if (silent) Notifier.installed(ctx, app.catalog?.apps?.firstOrNull { it.pkg == pkg }?.name ?: pkg)
                 Notifier.refreshUpdates(ctx)
             }

@@ -101,7 +101,7 @@ class DragController(
                 home.dragging = true
                 // « Retirer » : seulement pour ce qui est sur l'accueil ou dans un dossier.
                 val removable = drag.folderId != null || home.state.locate(drag.app!!.key) != null
-                val uninstallable = drag.app != null && !drag.app.isSystem
+                val uninstallable = drag.app != null && drag.app.uninstallable
                 b.dropRemove.isVisible = removable
                 b.dropUninstall.isVisible = uninstallable
                 b.dropBar.isVisible = removable || uninstallable

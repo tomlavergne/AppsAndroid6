@@ -28,6 +28,8 @@ data class CatalogApp(
     val releases: List<Release>,
     /** Catégorie du Store (« Communication »…) ; vide = « Autres ». */
     val category: String = "",
+    /** false : app indispensable (Réglages, Store), qu'on ne peut pas désinstaller depuis le Store. */
+    val removable: Boolean = true,
 )
 
 data class Catalog(
@@ -55,6 +57,7 @@ data class Catalog(
                         summary = a.optString("summary"),
                         description = a.optString("description"),
                         category = a.optString("category").trim(),
+                        removable = a.optBoolean("removable", true),
                         releases = a.optJSONArray("releases").objects().mapNotNull { r ->
                             runCatching {
                                 Release(

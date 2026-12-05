@@ -2,6 +2,7 @@ package fr.store
 
 import android.app.Application
 import fr.store.data.Catalog
+import fr.store.owner.Owner
 import fr.store.data.Entry
 import fr.store.data.Prefs
 import fr.store.data.Repo
@@ -60,6 +61,7 @@ class App : Application() {
         Notifier.createChannels(this)
         catalog = Repo.cached(this)
         recompute()
+        catalog?.let { c -> scope.launch { protect(c) } }
         scope.launch { runCatching { UpdateWorker.schedule(this@App) } }
     }
 
@@ -75,7 +77,10 @@ class App : Application() {
         try {
             // Appelé depuis l'interface : le réseau doit passer hors du fil principal.
             val c = withContext(Dispatchers.IO) {
-                Repo.fetch(this@App, prefs.catalog).also { runCatching { Repo.keepIcons(this@App, it) } }
+                Repo.fetch(this@App, prefs.catalog).also {
+                    runCatching { Repo.keepIcons(this@App, it) }
+                    protect(it)
+                }
             }
             catalog = c
             prefs.lastCheck = System.currentTimeMillis()
@@ -89,6 +94,13 @@ class App : Application() {
             false
         } finally {
             _loading.value = false
+        }
+    }
+
+    /** Mode géré : les apps indispensables installées ne peuvent pas être désinstallées. */
+    fun protect(c: Catalog) {
+        runCatching {
+            Owner.protect(this, c.apps.filter { !it.removable && Repo.isInstalled(this, it.pkg) }.map { it.pkg })
         }
     }
 

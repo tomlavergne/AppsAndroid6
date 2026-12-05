@@ -12,4 +12,12 @@ class AppEntry(
 ) {
     val key: String = component.flattenToString()
     val pkg: String get() = component.packageName
+
+    /** Désinstallable depuis l'accueil : ni app système, ni app indispensable de la suite. */
+    val uninstallable: Boolean get() = !isSystem && pkg !in PROTECTED
+
+    companion object {
+        /** Réglages et Store : sans eux, plus de thème ni de mises à jour pour la suite. */
+        val PROTECTED = setOf("fr.reglages", "fr.store")
+    }
 }

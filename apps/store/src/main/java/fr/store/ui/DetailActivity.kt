@@ -63,8 +63,8 @@ class DetailActivity : AppCompatActivity() {
         b.action.text = label
         b.action.isEnabled = !Ui.busy(task)
         b.action.setOnClickListener { Ui.run(this, e) }
-        // Le Store ne se désinstalle pas lui-même.
-        b.uninstall.visibility = if (e.installed != null && e.pkg != packageName) View.VISIBLE else View.INVISIBLE
+        // Ni le Store lui-même, ni les apps indispensables (Réglages) ne se désinstallent.
+        b.uninstall.visibility = if (e.installed != null && e.pkg != packageName && e.app.removable) View.VISIBLE else View.INVISIBLE
         b.uninstall.isEnabled = !Ui.busy(task)
         b.uninstall.setOnClickListener { confirmUninstall(e) }
         Ui.progress(b.progress, task)
