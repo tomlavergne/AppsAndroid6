@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:paddingStart="24dp"
+    android:paddingEnd="24dp">
+
+    <View
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <!-- Gros bouton : allumer, éteindre -->
+    <FrameLayout
+        android:id="@+id/power"
+        android:layout_width="176dp"
+        android:layout_height="176dp"
+        android:background="@drawable/power_bg"
+        android:clickable="true"
+        android:contentDescription="Allumer"
+        android:focusable="true"
+        android:foreground="?attr/selectableItemBackgroundBorderless">
+
+        <ImageView
+            android:id="@+id/powerIcon"
+            android:layout_width="72dp"
+            android:layout_height="72dp"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_power" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/state"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:textAppearance="?attr/textAppearanceHeadlineSmall"
+        android:textColor="@color/on_bg" />
+
+    <TextView
+        android:id="@+id/hint"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:gravity="center"
+        android:textAppearance="?attr/textAppearanceBodyMedium"
+        android:textColor="@color/muted" />
+
+    <View
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <LinearLayout
+        android:id="@+id/controls"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <com.google.android.material.button.MaterialButtonToggleGroup
+            android:id="@+id/modes"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:checkedButton="@+id/modeSteady"
+            app:selectionRequired="true"
+            app:singleSelection="true">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/modeSteady"
+                style="?attr/materialButtonOutlinedStyle"
+                android:layout_width="0dp"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
+                android:maxLines="1"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Fixe" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/modeStrobe"
+                style="?attr/materialButtonOutlinedStyle"
+                android:layout_width="0dp"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
+                android:maxLines="1"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Strobo" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/modeSos"
+                style="?attr/materialButtonOutlinedStyle"
+                android:layout_width="0dp"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
+                android:maxLines="1"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="SOS" />
+        </com.google.android.material.button.MaterialButtonToggleGroup>
+
+        <TextView
+            android:id="@+id/hzLabel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:textAppearance="?attr/textAppearanceBodyMedium"
+            android:textColor="@color/on_bg" />
+
+        <com.google.android.material.slider.Slider
+            android:id="@+id/hz"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:contentDescription="Vitesse du stroboscope"
+            android:stepSize="1"
+            android:valueFrom="0"
+            android:valueTo="9" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/fastCam"
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Plus rapide avec la caméra"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/levelLabel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Intensité"
+            android:textAppearance="?attr/textAppearanceBodyMedium"
+            android:textColor="@color/on_bg" />
+
+        <com.google.android.material.slider.Slider
+            android:id="@+id/level"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:contentDescription="Intensité"
+            android:stepSize="1"
+            android:valueFrom="1"
+            android:valueTo="2" />
+    </LinearLayout>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/screen"
+        style="@style/Widget.Material3.Button.TonalButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:layout_marginBottom="32dp"
+        android:text="Écran blanc"
+        app:icon="@drawable/ic_screen" />
+</LinearLayout>

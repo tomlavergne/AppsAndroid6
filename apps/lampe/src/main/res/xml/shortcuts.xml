@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Appui long sur l'icône (Android 7.1+) -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_power"
+        android:shortcutId="toggle"
+        android:shortcutShortLabel="@string/shortcut_toggle">
+        <intent
+            android:action="fr.lampe.action.TOGGLE"
+            android:targetClass="fr.lampe.ui.ToggleActivity"
+            android:targetPackage="fr.lampe" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_screen"
+        android:shortcutId="screen"
+        android:shortcutShortLabel="@string/shortcut_screen">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="fr.lampe.ui.ScreenActivity"
+            android:targetPackage="fr.lampe" />
+    </shortcut>
+</shortcuts>

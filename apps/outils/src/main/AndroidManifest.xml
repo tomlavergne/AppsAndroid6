@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Loupe et rapporteur sur l'image : rien n'est photographié ni gardé. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <!-- Sonomètre : le niveau du son est calculé puis oublié, rien n'est enregistré. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- Boussole : nord vrai à partir de la dernière position connue (facultatif). -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.flash" android:required="false" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <uses-feature android:name="android.hardware.location" android:required="false" />
+    <uses-feature android:name="android.hardware.sensor.compass" android:required="false" />
+    <uses-feature android:name="android.hardware.sensor.accelerometer" android:required="false" />
+
+    <application
+        android:name=".App"
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="false"
+        android:theme="@style/Theme.Outils"
+        tools:ignore="GoogleAppIndexingWarning,UnusedAttribute">
+
+        <activity
+            android:name=".ui.HomeActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity>
+
+        <activity android:name=".ui.CompassActivity" android:exported="false" android:screenOrientation="portrait" />
+        <activity android:name=".ui.LevelActivity" android:exported="false" android:screenOrientation="portrait" />
+        <activity android:name=".ui.MagnifierActivity" android:exported="false" android:screenOrientation="portrait" />
+        <activity android:name=".ui.SoundActivity" android:exported="false" />
+        <activity android:name=".ui.RulerActivity" android:exported="false" android:screenOrientation="portrait" />
+        <activity android:name=".ui.ProtractorActivity" android:exported="false" android:screenOrientation="portrait" />
+    </application>
+</manifest>

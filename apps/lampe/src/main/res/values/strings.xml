@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lampe</string>
+    <string name="shortcut_toggle">Allumer ou éteindre</string>
+    <string name="shortcut_screen">Écran blanc</string>
+    <string name="tile">Lampe</string>
+</resources>

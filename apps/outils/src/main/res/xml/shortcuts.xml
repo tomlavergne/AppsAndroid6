@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Appui long sur l'icône (Android 7.1+) -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_compass"
+        android:shortcutId="compass"
+        android:shortcutShortLabel="@string/t_compass">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="fr.outils.ui.CompassActivity"
+            android:targetPackage="fr.outils" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_level"
+        android:shortcutId="level"
+        android:shortcutShortLabel="@string/t_level">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="fr.outils.ui.LevelActivity"
+            android:targetPackage="fr.outils" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_magnifier"
+        android:shortcutId="magnifier"
+        android:shortcutShortLabel="@string/t_magnifier">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="fr.outils.ui.MagnifierActivity"
+            android:targetPackage="fr.outils" />
+    </shortcut>
+</shortcuts>
