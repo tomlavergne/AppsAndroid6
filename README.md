@@ -26,6 +26,7 @@ Apps Android à usage personnel, réunies dans un seul dépôt. Elles partagent 
 | Fichiers | [apps/fichiers](apps/fichiers) | Gestionnaire de fichiers : catégories, dossiers, récents, copier/déplacer, corbeille, recherche, faire de la place, carte SD, choix de fichiers |
 | Lampe | [apps/lampe](apps/lampe) | Lampe torche allumée dès l'ouverture, intensité, stroboscope, SOS, tuile, écran blanc |
 | Outils | [apps/outils](apps/outils) | Boussole, niveau, loupe, sonomètre, règle et rapporteur |
+| Habitudes | [apps/habitudes](apps/habitudes) | Habitudes oui/non, quantité ou à éviter, fréquences souples, séries, calendrier, rappels et bilan du soir |
 | Carte | [apps/carte](apps/carte) | Carte OpenStreetMap, position, recherche d'adresses, lieux, itinéraires, trajets GPX, zones hors ligne |
 | Authentificateur | [apps/auth](apps/auth) | Codes de double authentification (TOTP, Steam), coffre chiffré, sauvegarde, import, transfert |
 | Galerie | [apps/galerie](apps/galerie) | Photos et vidéos par jour et par album (corbeille, partage, rotation, recadrage) |
