@@ -28,6 +28,7 @@ Apps Android à usage personnel, réunies dans un seul dépôt. Elles partagent 
 | Outils | [apps/outils](apps/outils) | Boussole, niveau, loupe, sonomètre, règle et rapporteur |
 | Habitudes | [apps/habitudes](apps/habitudes) | Habitudes oui/non, quantité ou à éviter, fréquences souples, séries, calendrier, rappels et bilan du soir |
 | Photo | [apps/photo](apps/photo) | Appareil photo : photo, vidéo et lecture de QR codes, flash, minuteur, zoom, mise au point, exposition, formats ; répond aux autres apps |
+| Mail | [apps/mail](apps/mail) | Messagerie IMAP/SMTP multicompte (Gmail et Outlook en OAuth) : fils, dossiers, pièces jointes, recherche, hors ligne, brouillons, annulation de l'envoi, envoi programmé, images distantes bloquées |
 | Carte | [apps/carte](apps/carte) | Carte OpenStreetMap, position, recherche d'adresses, lieux, itinéraires, trajets GPX, zones hors ligne |
 | Authentificateur | [apps/auth](apps/auth) | Codes de double authentification (TOTP, Steam), coffre chiffré, sauvegarde, import, transfert |
 | Galerie | [apps/galerie](apps/galerie) | Photos et vidéos par jour et par album (corbeille, partage, rotation, recadrage) |
