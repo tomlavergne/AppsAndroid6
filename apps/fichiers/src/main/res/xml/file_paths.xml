@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tout fichier ouvert, partagé ou choisi : mémoire interne, carte SD, clé USB -->
+<paths>
+    <root-path name="root" path="/" />
+</paths>
