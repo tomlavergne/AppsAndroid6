@@ -22,6 +22,7 @@ Apps Android à usage personnel, réunies dans un seul dépôt. Elles partagent 
 | Notes | [apps/notes](apps/notes) | Notes et listes à cocher (épinglées, colorées, recherche, archives, corbeille, export) |
 | Tâches | [apps/taches](apps/taches) | Tâches du jour, listes, échéances, rappels (« Fait », « Plus tard ») et répétitions |
 | Agenda | [apps/agenda](apps/agenda) | Mois, Semaine et Planning sur le calendrier d'Android, rappels, abonnements iCal, fériés, anniversaires et tâches |
+| Dictaphone | [apps/dictaphone](apps/dictaphone) | Enregistrements avec pause, écran éteint, pause pendant les appels, écoute à vitesse réglable, coupe, corbeille |
 | Carte | [apps/carte](apps/carte) | Carte OpenStreetMap, position, recherche d'adresses, lieux, itinéraires, trajets GPX, zones hors ligne |
 | Authentificateur | [apps/auth](apps/auth) | Codes de double authentification (TOTP, Steam), coffre chiffré, sauvegarde, import, transfert |
 | Galerie | [apps/galerie](apps/galerie) | Photos et vidéos par jour et par album (corbeille, partage, rotation, recadrage) |

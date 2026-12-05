@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Parent implicite des styles « L.* » -->
+    <style name="L" />
+
+    <!-- Thème commun de la suite (core/ui) ; couleur d'accent appliquée par-dessus au démarrage (voir Accent) -->
+    <style name="Theme.Dictaphone" parent="Theme.Suite" />
+
+    <style name="L.IconButton" parent="Widget.Material3.Button.IconButton">
+        <item name="iconTint">@color/on_bg</item>
+        <item name="iconSize">24dp</item>
+        <item name="iconGravity">textStart</item>
+        <item name="iconPadding">0dp</item>
+        <item name="android:layout_width">48dp</item>
+        <item name="android:layout_height">48dp</item>
+    </style>
+
+    <!-- Gros bouton rond (enregistrer, lire) -->
+    <style name="L.Round" parent="Widget.Material3.Button">
+        <item name="android:layout_width">72dp</item>
+        <item name="android:layout_height">72dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:padding">0dp</item>
+        <item name="cornerRadius">36dp</item>
+        <item name="iconGravity">textStart</item>
+        <item name="iconPadding">0dp</item>
+        <item name="iconSize">32dp</item>
+    </style>
+
+    <!-- Bouton rond moyen (pause) -->
+    <style name="L.RoundSmall" parent="Widget.Material3.Button.TonalButton">
+        <item name="android:layout_width">56dp</item>
+        <item name="android:layout_height">56dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:padding">0dp</item>
+        <item name="cornerRadius">28dp</item>
+        <item name="iconGravity">textStart</item>
+        <item name="iconPadding">0dp</item>
+        <item name="iconSize">26dp</item>
+    </style>
+
+    <!-- Ligne de liste (enregistrement) -->
+    <style name="L.Row">
+        <item name="android:background">?attr/selectableItemBackground</item>
+        <item name="android:minHeight">64dp</item>
+        <item name="android:paddingStart">20dp</item>
+        <item name="android:paddingEnd">4dp</item>
+    </style>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- L'app garde la palette par défaut du thème partagé (core/ui). -->
+<resources>
+    <color name="ic_launcher_background">#000000</color>
+    <!-- Bouton d'enregistrement : rouge, quel que soit l'accent -->
+    <color name="rec_red">#E53935</color>
+</resources>

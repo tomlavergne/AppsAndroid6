@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copies temporaires partagées vers une autre app -->
+<paths>
+    <cache-path name="share" path="share/" />
+</paths>
