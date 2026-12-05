@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Parent implicite des styles « L.* » -->
+    <style name="L" />
+
+    <!-- Thème commun de la suite (core/ui) ; couleur d'accent appliquée par-dessus au démarrage (voir Accent) -->
+    <style name="Theme.Photo" parent="Theme.Suite" />
+
+    <!-- Viseur : plein écran noir, barres système sombres -->
+    <style name="Theme.Photo.Camera">
+        <item name="android:windowBackground">@android:color/black</item>
+        <item name="android:statusBarColor">@android:color/black</item>
+        <item name="android:navigationBarColor">@android:color/black</item>
+    </style>
+
+    <!-- Bouton rond sur le viseur : icône blanche sur voile sombre -->
+    <style name="L.CamButton" parent="Widget.Material3.Button.IconButton">
+        <item name="iconTint">@android:color/white</item>
+        <item name="iconSize">24dp</item>
+        <item name="iconGravity">textStart</item>
+        <item name="iconPadding">0dp</item>
+        <item name="android:layout_width">48dp</item>
+        <item name="android:layout_height">48dp</item>
+    </style>
+
+    <style name="L.Mode">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">40dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:textColor">@android:color/white</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+    </style>
+
+    <style name="L.Primary" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:textColor">@color/on_bg</item>
+    </style>
+
+    <style name="L.Secondary" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:textColor">@color/muted</item>
+    </style>
+
+    <style name="L.IconButton" parent="Widget.Material3.Button.IconButton">
+        <item name="iconTint">@color/on_bg</item>
+        <item name="iconSize">24dp</item>
+        <item name="iconGravity">textStart</item>
+        <item name="iconPadding">0dp</item>
+        <item name="android:layout_width">48dp</item>
+        <item name="android:layout_height">48dp</item>
+    </style>
+
+    <!-- Ligne de réglage cliquable : libellé, valeur -->
+    <style name="L.Row">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">64dp</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:paddingStart">20dp</item>
+        <item name="android:paddingEnd">20dp</item>
+        <item name="android:paddingTop">10dp</item>
+        <item name="android:paddingBottom">10dp</item>
+    </style>
+</resources>

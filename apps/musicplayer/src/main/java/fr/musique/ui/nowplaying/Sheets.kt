@@ -171,7 +171,7 @@ class QueueSheet : ExpandedSheet() {
             val current = position == 0
             v.findViewById<TextView>(R.id.title).apply {
                 text = m.title
-                setTextColor(if (current) Accent.primary(context) else ContextCompat.getColor(context, R.color.on_bg))
+                setTextColor(if (current) Accent.primary(context) else ContextCompat.getColor(context, fr.suite.core.ui.R.color.on_bg))
             }
             v.findViewById<TextView>(R.id.subtitle).text = if (current) "En cours · ${m.artist}" else m.artist
             App.instance.art.load(v.findViewById<ImageView>(R.id.art), vm.track(e.item.mediaId), 48)
@@ -209,7 +209,7 @@ class TrackActionsSheet : ExpandedSheet() {
             val tv = inflater.inflate(R.layout.item_action, b.actions, false) as TextView
             tv.text = label
             val d = ContextCompat.getDrawable(requireContext(), icon)!!.mutate()
-            d.setTint(ContextCompat.getColor(requireContext(), R.color.on_surface_variant))
+            d.setTint(ContextCompat.getColor(requireContext(), fr.suite.core.ui.R.color.on_surface_variant))
             tv.setCompoundDrawablesRelativeWithIntrinsicBounds(d, null, null, null)
             tv.setOnClickListener { dismiss(); run() }
             b.actions.addView(tv)

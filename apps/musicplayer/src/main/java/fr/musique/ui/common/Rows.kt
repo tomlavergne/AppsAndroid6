@@ -164,7 +164,7 @@ class RowsAdapter(private val actions: RowActions) : RecyclerView.Adapter<Recycl
                 val t = row.track
                 val title = v.findViewById<TextView>(R.id.title)
                 title.text = t.title
-                title.setTextColor(if (row.playing) Accent.primary(v.context) else ContextCompat.getColor(v.context, R.color.on_bg))
+                title.setTextColor(if (row.playing) Accent.primary(v.context) else ContextCompat.getColor(v.context, fr.suite.core.ui.R.color.on_bg))
                 title.setTypeface(null, if (row.playing) Typeface.BOLD else Typeface.NORMAL)
                 v.findViewById<TextView>(R.id.subtitle).text = row.subtitle
                 val artView = v.findViewById<ImageView>(R.id.art)
@@ -173,7 +173,7 @@ class RowsAdapter(private val actions: RowActions) : RecyclerView.Adapter<Recycl
                     artView.visibility = View.GONE
                     number.visibility = View.VISIBLE
                     number.text = if (row.number > 0) row.number.toString() else "–"
-                    number.setTextColor(if (row.playing) Accent.primary(v.context) else ContextCompat.getColor(v.context, R.color.muted))
+                    number.setTextColor(if (row.playing) Accent.primary(v.context) else ContextCompat.getColor(v.context, fr.suite.core.ui.R.color.muted))
                 } else {
                     artView.visibility = View.VISIBLE
                     number.visibility = View.GONE

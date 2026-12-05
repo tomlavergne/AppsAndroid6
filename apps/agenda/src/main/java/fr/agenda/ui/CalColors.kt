@@ -5,10 +5,10 @@ object CalColors {
     val ALL = listOf(
         0xFF3F7FE0.toInt() to "Bleu",
         0xFF33B679.toInt() to "Vert",
-        0xFFF4511E.toInt() to "Corail",
+        0xFF3F51B5.toInt() to "Indigo",
         0xFF8E24AA.toInt() to "Violet",
         0xFFF6BF26.toInt() to "Jaune",
-        0xFFE67C73.toInt() to "Rose",
+        0xFFD81B60.toInt() to "Rose",
         0xFF039BE5.toInt() to "Cyan",
         0xFF616161.toInt() to "Gris",
     )

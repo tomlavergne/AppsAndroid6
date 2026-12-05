@@ -24,16 +24,18 @@ class AppRepository(private val context: Context) {
 
     /**
      * Toutes les activités lançables, triées par nom d'origine, sans ce launcher ; icônes de [iconPx]
-     * pixels. Avec Réglages (la suite), les Paramètres d'Android disparaissent : on les ouvre depuis Réglages.
+     * pixels. Une app de la suite installée cache l'app d'origine qu'elle remplace ([REPLACES]) : avec Réglages,
+     * les Paramètres d'Android (qu'on ouvre depuis Réglages) ; avec Photo, l'appareil photo du téléphone.
      */
     fun loadAll(iconPx: Int): List<AppEntry> {
         val self = context.packageName
         val activities = launcherApps.getActivityList(null, Process.myUserHandle())
-        val hasSettings = activities.any { it.componentName.packageName == SUITE_SETTINGS }
+        val installed = activities.map { it.componentName.packageName }.toSet()
+        val replaced = REPLACES.filterKeys { it in installed }.values.flatten().toSet()
         return activities
             .asSequence()
             .filter { it.componentName.packageName != self }
-            .filter { !(hasSettings && it.componentName.packageName == ANDROID_SETTINGS) }
+            .filter { it.componentName.packageName !in replaced }
             .map { info ->
                 AppEntry(
                     component = info.componentName,
@@ -73,21 +75,31 @@ class AppRepository(private val context: Context) {
             pkgFor(Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA)),
             pkgFor(Intent(Intent.ACTION_VIEW, Uri.parse("http://example.com"))),
         )
-        return pkgs.mapNotNull { p -> p?.let { apps.firstOrNull { a -> a.pkg == it }?.key } }.distinct()
+        // Une app d'origine remplacée par la suite (cachée de la liste) : on pose celle de la suite.
+        val suiteFor = REPLACES.flatMap { (suite, originals) -> originals.map { it to suite } }.toMap()
+        return pkgs.mapNotNull { p -> p?.let { suiteFor[it] ?: it }?.let { apps.firstOrNull { a -> a.pkg == it }?.key } }.distinct()
     }
 
     companion object {
         /** App Réglages de la suite, qui remplace les Paramètres d'Android dans Épure. */
         const val SUITE_SETTINGS = "fr.reglages"
         const val ANDROID_SETTINGS = "com.android.settings"
+        private const val SNAPCAM = "org.codeaurora.snapcam" // appareil photo du Trekker-M1 Core
+        private const val AOSP_CAMERA = "com.android.camera2"
+
+        /** App de la suite → apps d'origine qu'elle remplace (cachées, et remplacées sur l'accueil). */
+        val REPLACES = mapOf(
+            SUITE_SETTINGS to listOf(ANDROID_SETTINGS),
+            "fr.photo" to listOf(SNAPCAM, AOSP_CAMERA),
+        )
 
         /** Paquet → icône de remplacement. */
         private val ICON_OVERRIDES = mapOf(
             "com.whatsapp" to R.drawable.icon_whatsapp,
             ANDROID_SETTINGS to R.drawable.icon_settings,
             SUITE_SETTINGS to R.drawable.icon_settings,
-            "org.codeaurora.snapcam" to R.drawable.icon_camera, // appareil photo du Trekker-M1 Core
-            "com.android.camera2" to R.drawable.icon_camera, // appareil photo AOSP
+            SNAPCAM to R.drawable.icon_camera,
+            AOSP_CAMERA to R.drawable.icon_camera, // appareil photo AOSP
         )
     }
 }

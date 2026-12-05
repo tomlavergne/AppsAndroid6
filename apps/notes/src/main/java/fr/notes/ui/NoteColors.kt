@@ -19,7 +19,6 @@ object NoteColors {
     val all = listOf(
         none,
         C("white", "Gris", UiR.color.accent_white_pc, UiR.color.accent_white_opc),
-        C("coral", "Corail", UiR.color.accent_coral_pc, UiR.color.accent_coral_opc),
         C("yellow", "Jaune", UiR.color.accent_yellow_pc, UiR.color.accent_yellow_opc),
         C("green", "Vert", UiR.color.accent_green_pc, UiR.color.accent_green_opc),
         C("cyan", "Cyan", UiR.color.accent_cyan_pc, UiR.color.accent_cyan_opc),

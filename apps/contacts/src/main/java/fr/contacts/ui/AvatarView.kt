@@ -56,7 +56,7 @@ class AvatarView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = 
 
     private companion object {
         val COLORS = intArrayOf(
-            0xFF9C4323.toInt(), 0xFF2E5DA8.toInt(), 0xFF1E6D3A.toInt(), 0xFF6750A4.toInt(),
+            0xFF2E5DA8.toInt(), 0xFF1E6D3A.toInt(), 0xFF6750A4.toInt(),
             0xFF7A5900.toInt(), 0xFF9C3E5F.toInt(), 0xFF00687A.toInt(), 0xFF5D5F5F.toInt(),
         )
     }

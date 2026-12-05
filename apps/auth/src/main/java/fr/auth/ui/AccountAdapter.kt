@@ -72,7 +72,6 @@ class AccountAdapter(
     companion object {
         private const val TICK = "tick"
         private val LETTER_COLORS = listOf(
-            UiR.color.accent_coral_pc to UiR.color.accent_coral_opc,
             UiR.color.accent_blue_pc to UiR.color.accent_blue_opc,
             UiR.color.accent_green_pc to UiR.color.accent_green_opc,
             UiR.color.accent_purple_pc to UiR.color.accent_purple_opc,

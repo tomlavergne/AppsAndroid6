@@ -93,13 +93,13 @@ class NowPlayingFragment : Fragment() {
         b.album.text = s.album
         b.play.setImageResource(if (s.isPlaying) R.drawable.ic_pause else R.drawable.ic_play)
         val on = ColorStateList.valueOf(Accent.primary(requireContext()))
-        val off = ColorStateList.valueOf(ContextCompat.getColor(requireContext(), R.color.on_surface_variant))
+        val off = ColorStateList.valueOf(ContextCompat.getColor(requireContext(), fr.suite.core.ui.R.color.on_surface_variant))
         b.shuffle.iconTint = if (s.shuffle) on else off
         b.repeat.iconTint = if (s.repeat != Player.REPEAT_MODE_OFF) on else off
         b.repeat.setIconResource(if (s.repeat == Player.REPEAT_MODE_ONE) R.drawable.ic_repeat_one else R.drawable.ic_repeat)
         val liked = s.path != null && s.path in vm.likedSet.value
         b.like.setIconResource(if (liked) R.drawable.ic_heart else R.drawable.ic_heart_outline)
-        b.like.iconTint = if (liked) on else ColorStateList.valueOf(ContextCompat.getColor(requireContext(), R.color.on_bg))
+        b.like.iconTint = if (liked) on else ColorStateList.valueOf(ContextCompat.getColor(requireContext(), fr.suite.core.ui.R.color.on_bg))
         if (force || s.path != artPath) {
             artPath = s.path
             vm.app.art.load(b.art, vm.track(s.path), 360)
@@ -125,7 +125,7 @@ class NowPlayingFragment : Fragment() {
             is Sleep.At -> " " + Fmt.time((s.endElapsed - SystemClock.elapsedRealtime()).coerceAtLeast(0))
         }
         val active = PlayerHub.sleep.value != Sleep.Off
-        val c = if (active) Accent.primary(requireContext()) else ContextCompat.getColor(requireContext(), R.color.on_surface_variant)
+        val c = if (active) Accent.primary(requireContext()) else ContextCompat.getColor(requireContext(), fr.suite.core.ui.R.color.on_surface_variant)
         b.sleep.setTextColor(c)
         b.sleep.iconTint = ColorStateList.valueOf(c)
     }

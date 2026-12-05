@@ -80,13 +80,20 @@ object SuiteTheme {
     fun applyMode(ctx: Context) = Theme.apply(themeMode(ctx))
 
     /**
-     * Suit les changements faits dans Réglages pendant que l'app tourne : au retour sur un écran,
+     * Applique la couleur d'accent à chaque écran à sa création, et
+     * suit les changements faits dans Réglages pendant que l'app tourne : au retour sur un écran,
      * le thème est réappliqué ([reapply]) et l'écran recréé si la couleur a changé.
      */
     fun follow(app: Application, reapply: () -> Unit = { applyMode(app) }) {
         val seen = WeakHashMap<Activity, Values>()
         app.registerActivityLifecycleCallbacks(object : Application.ActivityLifecycleCallbacks {
-            override fun onActivityCreated(a: Activity, b: Bundle?) { seen[a] = read(a) }
+            override fun onActivityCreated(a: Activity, b: Bundle?) {
+                val v = read(a)
+                seen[a] = v
+                // Couleur d'accent sur chaque écran, même ceux qui ne l'appliquent pas eux-mêmes
+                // (appelé pendant super.onCreate, avant que les vues soient créées).
+                a.theme.applyStyle(Accent.of(v.accent).style, true)
+            }
             override fun onActivityResumed(a: Activity) {
                 val now = read(a)
                 val before = seen[a] ?: return

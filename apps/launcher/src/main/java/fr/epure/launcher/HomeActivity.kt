@@ -228,9 +228,12 @@ class HomeActivity : AppCompatActivity() {
             }
             apps = list
             byKey = list.associateBy { it.key }
-            // Réglages de la suite installé : il prend la place des Paramètres d'Android sur l'accueil.
-            list.firstOrNull { it.pkg == AppRepository.SUITE_SETTINGS }?.let {
-                if (state.replacePackage(AppRepository.ANDROID_SETTINGS, it.key)) save()
+            // App de la suite installée (Réglages, Photo) : elle prend la place de l'app d'origine sur l'accueil.
+            for ((suite, originals) in AppRepository.REPLACES) {
+                val app = list.firstOrNull { it.pkg == suite } ?: continue
+                var changed = false
+                for (pkg in originals) changed = state.replacePackage(pkg, app.key) || changed
+                if (changed) save()
             }
             loadedPx = px
             folderIcons.clear()

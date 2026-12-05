@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Palette par défaut du thème partagé. Une app la remplace en redéfinissant les mêmes noms
+<!-- Palette par défaut du thème partagé : neutre (gris), la couleur d'accent choisie dans Réglages
+     s'applique par-dessus (Accent.kt) ; jamais de corail sauf s'il est choisi. Une app la remplace en redéfinissant les mêmes noms
      dans ses propres ressources (Previ le fait) ; mode sombre. -->
 <resources>
     <color name="bg">#121316</color>
@@ -7,17 +8,17 @@
     <color name="surface_high">#27292E</color>
     <color name="outline">#45474D</color>
     <color name="outline_variant">#303237</color>
-    <color name="on_bg">#F2EFEE</color>
-    <color name="on_surface_variant">#C4C0BE</color>
-    <color name="muted">#8F8B89</color>
-    <color name="primary">#FFB59D</color>
-    <color name="on_primary">#5D1900</color>
-    <color name="primary_container">#7F2B0F</color>
-    <color name="on_primary_container">#FFDBD0</color>
-    <color name="secondary">#E7BDB1</color>
-    <color name="on_secondary">#442A22</color>
-    <color name="secondary_container">#3A2C28</color>
-    <color name="on_secondary_container">#FFDBD0</color>
+    <color name="on_bg">#F1F1F3</color>
+    <color name="on_surface_variant">#C5C6CC</color>
+    <color name="muted">#8E8F95</color>
+    <color name="primary">#FFFFFF</color>
+    <color name="on_primary">#111214</color>
+    <color name="primary_container">#3A3B40</color>
+    <color name="on_primary_container">#FFFFFF</color>
+    <color name="secondary">#C6C6CE</color>
+    <color name="on_secondary">#2F3036</color>
+    <color name="secondary_container">#2E3035</color>
+    <color name="on_secondary_container">#E3E3E8</color>
     <color name="error">#FFB4AB</color>
 
     <!-- Couleurs d'accent (voir Accent.kt) -->

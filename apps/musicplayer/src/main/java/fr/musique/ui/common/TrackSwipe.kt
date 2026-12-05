@@ -88,9 +88,9 @@ class TrackSwipe(
             val toRight = dX > 0
             val action = if (toRight) right else left
             val ctx = v.context
-            val container = if (action.danger) ContextCompat.getColor(ctx, R.color.error)
+            val container = if (action.danger) ContextCompat.getColor(ctx, fr.suite.core.ui.R.color.error)
             else MaterialColors.getColor(v, com.google.android.material.R.attr.colorPrimaryContainer)
-            val onContainer = if (action.danger) ContextCompat.getColor(ctx, R.color.bg)
+            val onContainer = if (action.danger) ContextCompat.getColor(ctx, fr.suite.core.ui.R.color.bg)
             else MaterialColors.getColor(v, com.google.android.material.R.attr.colorOnPrimaryContainer)
             bg.color = container
             if (toRight) rect.set(v.left.toFloat(), v.top.toFloat(), v.left + dX, v.bottom.toFloat())
