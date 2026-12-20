@@ -91,6 +91,10 @@ class AppRepository(private val context: Context) {
         val REPLACES = mapOf(
             SUITE_SETTINGS to listOf(ANDROID_SETTINGS),
             "fr.photo" to listOf(SNAPCAM, AOSP_CAMERA),
+            // Téléphone et Messages d'origine (AOSP/Hisense) : gardés installés (écran d'appel de
+            // secours), cachés de l'accueil dès que ceux de la suite sont là.
+            "fr.telephone" to listOf("com.android.dialer"),
+            "fr.messages" to listOf("com.android.mms"),
         )
 
         /** Paquet → icône de remplacement. */
