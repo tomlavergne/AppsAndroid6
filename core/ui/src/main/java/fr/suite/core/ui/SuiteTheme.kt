@@ -8,13 +8,16 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.provider.Settings
 import androidx.appcompat.app.AppCompatDelegate
 import java.util.WeakHashMap
 
 /**
- * Thème et couleur d'accent de toute la suite, réglés à un seul endroit : l'app Réglages
- * (fr.reglages), qui les publie par un fournisseur protégé par fr.suite.permission.SUITE.
- * Sans Réglages, ou tant que rien n'est choisi : sombre et blanc.
+ * Thème et couleur d'accent de toute la suite, réglés à un seul endroit :
+ *  - sur Android épuré : le thème du téléphone (volet, Paramètres › Affichage › Thème), publié
+ *    dans le réglage global d'Android « epure_theme » (« sombre white », « clair cyan »…) ;
+ *  - ailleurs : l'app Réglages (fr.reglages), par un fournisseur protégé par fr.suite.permission.SUITE.
+ * Sans l'un ni l'autre, ou tant que rien n'est choisi : sombre et blanc.
  */
 object SuiteTheme {
     const val SETTINGS_APP = "fr.reglages"
@@ -41,6 +44,18 @@ object SuiteTheme {
         accent?.takeIf { k -> Accent.all.any { it.key == k } } ?: DEFAULT_ACCENT,
     )
 
+    /** Réglage global d'Android épuré, écrit par epure-theme. */
+    const val SYSTEM_KEY = "epure_theme"
+
+    /** « sombre white » / « clair cyan » → valeurs ; null si absent ou illisible. Kotlin pur, testé. */
+    fun fromSystem(v: String?): Values? {
+        val p = v?.trim()?.split(Regex("\\s+")) ?: return null
+        if (p.size != 2) return null
+        val mode = when (p[0]) { "sombre" -> ThemeMode.DARK; "clair" -> ThemeMode.LIGHT; else -> return null }
+        if (Accent.all.none { it.key == p[1] }) return null
+        return Values(mode.ordinal, p[1])
+    }
+
     @Volatile private var cache: Values? = null
     @Volatile private var observing = false
 
@@ -49,6 +64,8 @@ object SuiteTheme {
         cache?.let { return it }
         val app = ctx.applicationContext
         observe(app)
+        runCatching { Settings.Global.getString(app.contentResolver, SYSTEM_KEY) }.getOrNull()
+            ?.let(::fromSystem)?.let { cache = it; return it }
         val v = runCatching {
             app.contentResolver.query(URI, null, null, null, null)?.use { c ->
                 if (!c.moveToFirst()) return@use DEFAULT
@@ -65,11 +82,11 @@ object SuiteTheme {
 
     private fun observe(ctx: Context) {
         if (observing) return
-        observing = runCatching {
-            ctx.contentResolver.registerContentObserver(URI, false, object : ContentObserver(Handler(Looper.getMainLooper())) {
-                override fun onChange(selfChange: Boolean) { cache = null }
-            })
-        }.isSuccess
+        val reset = object : ContentObserver(Handler(Looper.getMainLooper())) {
+            override fun onChange(selfChange: Boolean) { cache = null }
+        }
+        runCatching { ctx.contentResolver.registerContentObserver(Settings.Global.getUriFor(SYSTEM_KEY), false, reset) }
+        observing = runCatching { ctx.contentResolver.registerContentObserver(URI, false, reset) }.isSuccess
     }
 
     fun mode(ctx: Context): Int = read(ctx).mode

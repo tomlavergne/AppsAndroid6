@@ -33,6 +33,16 @@ class LogicTest {
         assertEquals("white", SuiteTheme.DEFAULT.accent)
     }
 
+    @Test
+    fun systemThemeIsParsed() {
+        assertEquals(SuiteTheme.Values(0, "white"), SuiteTheme.fromSystem("sombre white"))
+        assertEquals(SuiteTheme.Values(1, "cyan"), SuiteTheme.fromSystem(" clair  cyan\n"))
+        assertEquals(null, SuiteTheme.fromSystem(null))
+        assertEquals(null, SuiteTheme.fromSystem("null"))
+        assertEquals(null, SuiteTheme.fromSystem("clair fluo"))
+        assertEquals(null, SuiteTheme.fromSystem("auto white"))
+    }
+
     @Test fun toggleGoesToTheOppositeOfWhatIsShown() {
         val dark = fr.suite.core.ui.ThemeMode.DARK.ordinal
         val light = fr.suite.core.ui.ThemeMode.LIGHT.ordinal
