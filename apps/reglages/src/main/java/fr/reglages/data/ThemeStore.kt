@@ -45,6 +45,7 @@ class ThemeStore(ctx: Context) {
     private fun changed() {
         SuiteTheme.invalidate()
         app.contentResolver.notifyChange(SuiteTheme.URI, null)
+        SystemTheme.publishTile(app)
         if (Build.VERSION.SDK_INT >= 24) {
             runCatching { TileService.requestListeningState(app, ComponentName(app, ThemeTile::class.java)) }
         }

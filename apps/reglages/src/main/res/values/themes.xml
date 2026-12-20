@@ -6,6 +6,17 @@
     <!-- Thème commun de la suite (core/ui) ; couleur d'accent appliquée par-dessus au démarrage (voir Accent) -->
     <style name="Theme.Reglages" parent="Theme.Suite" />
 
+    <!-- Sélecteur de thème ouvert depuis le volet : seule la fenêtre de dialogue est visible -->
+    <style name="Theme.Reglages.Picker">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="windowNoTitle">true</item>
+        <item name="windowActionBar">false</item>
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
+
     <style name="L.Primary" parent="TextAppearance.Material3.BodyLarge">
         <item name="android:textColor">@color/on_bg</item>
     </style>

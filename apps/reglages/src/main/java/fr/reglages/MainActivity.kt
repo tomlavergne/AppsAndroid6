@@ -19,8 +19,10 @@ import androidx.core.view.WindowInsetsCompat
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import fr.reglages.data.Suite
 import fr.reglages.data.SuiteApp
+import fr.reglages.data.SystemTheme
 import fr.reglages.databinding.ActivityMainBinding
 import fr.reglages.databinding.ItemRowBinding
+import fr.reglages.ui.ThemePickerActivity
 import fr.suite.core.ui.Accent
 import fr.suite.core.ui.SuiteTheme
 
@@ -28,6 +30,7 @@ import fr.suite.core.ui.SuiteTheme
 class MainActivity : AppCompatActivity() {
     private lateinit var b: ActivityMainBinding
     private val store get() = App.instance.theme
+    private var shown: SuiteTheme.Values? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         theme.applyStyle(Accent.of(store.values.accent).style, true)
@@ -39,8 +42,16 @@ class MainActivity : AppCompatActivity() {
             v.setPadding(s.left, s.top, s.right, s.bottom)
             WindowInsetsCompat.CONSUMED
         }
-        b.theme.setOnClickListener { chooseTheme() }
-        b.accent.setOnClickListener { chooseAccent() }
+        if (SystemTheme.available()) {
+            // Android épuré : un seul choix pour la suite et le téléphone (comme la tuile du volet).
+            val picker = { startActivity(Intent(this, ThemePickerActivity::class.java)) }
+            b.theme.setOnClickListener { picker() }
+            b.accent.setOnClickListener { picker() }
+            SystemTheme.publishTile(this)
+        } else {
+            b.theme.setOnClickListener { chooseTheme() }
+            b.accent.setOnClickListener { chooseAccent() }
+        }
         b.sms.setOnClickListener { changeSms() }
         b.phone.setOnClickListener { changeDialer() }
         b.home.setOnClickListener { open(Intent(Settings.ACTION_HOME_SETTINGS)) }
@@ -54,6 +65,9 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        // Couleur changée depuis le sélecteur du volet : l'écran se redessine avec la nouvelle.
+        if (shown != null && shown != store.values) return SuiteTheme.applyMode(this).also { recreate() }
+        shown = store.values
         refresh()
     }
 

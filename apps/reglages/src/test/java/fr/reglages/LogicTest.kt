@@ -43,4 +43,15 @@ class LogicTest {
         assertEquals(light, fr.reglages.data.ThemeStore.toggled(system, systemDark = true))
         assertEquals(dark, fr.reglages.data.ThemeStore.toggled(system, systemDark = false))
     }
+
+    @Test
+    fun systemThemeArgs() {
+        // Les clés d'accent de la suite sont celles des surcouches d'Android épuré (accent-<clé>-<mode>.apk).
+        assertEquals(listOf("sombre", "white"), fr.reglages.data.SystemTheme.args(dark = true, accent = "white"))
+        assertEquals(listOf("clair", "cyan"), fr.reglages.data.SystemTheme.args(dark = false, accent = "cyan"))
+        assertEquals(
+            listOf("white", "coral", "blue", "green", "purple", "yellow", "pink", "cyan"),
+            fr.suite.core.ui.Accent.all.map { it.key },
+        )
+    }
 }

@@ -30,6 +30,10 @@
         </intent>
     </queries>
 
+    <!-- Android épuré : republier la tuile « Thème » du volet à chaque démarrage -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.BROADCAST_STICKY" />
+
     <application
         android:name=".App"
         android:allowBackup="false"
@@ -86,6 +90,23 @@
             <meta-data android:name="com.android.settings.summary" android:resource="@string/entry_summary" />
             <meta-data android:name="com.android.settings.icon" android:resource="@drawable/ic_entry" />
         </activity-alias>
+
+        <!-- Choix du thème depuis la tuile du volet (Android épuré) -->
+        <activity
+            android:name=".ui.ThemePickerActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleInstance"
+            android:taskAffinity="fr.reglages.theme"
+            android:theme="@style/Theme.Reglages.Picker" />
+
+        <receiver
+            android:name=".data.BootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
 
         <!-- Thème commun lu par toutes les apps de la suite (core/ui SuiteTheme) -->
         <provider
