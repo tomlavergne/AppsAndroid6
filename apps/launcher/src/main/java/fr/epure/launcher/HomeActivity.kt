@@ -150,7 +150,11 @@ class HomeActivity : AppCompatActivity() {
     private val toggleTheme get() = Intent(TOGGLE_THEME).setPackage(AppRepository.SUITE_SETTINGS)
 
     /** Réglages (récent) sait basculer le thème de la suite. Épure, lui, reste toujours sombre. */
-    fun canToggleTheme() = packageManager.queryBroadcastReceivers(toggleTheme, 0).isNotEmpty()
+    // Android 6 : null (et non une liste vide) quand Réglages est absent, d'où le type nullable.
+    fun canToggleTheme() = runCatching {
+        val found: List<android.content.pm.ResolveInfo>? = packageManager.queryBroadcastReceivers(toggleTheme, 0)
+        !found.isNullOrEmpty()
+    }.getOrDefault(false)
 
     /** Les apps de la suite sont-elles en sombre ? (« Selon le système » : sombre seulement sur Android 10+ réglé en sombre.) */
     fun appsDark() = when (SuiteTheme.themeMode(this)) {

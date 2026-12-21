@@ -65,7 +65,8 @@ class AppRepository(private val context: Context) {
             val r = pm.resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName
             // « android » = sélecteur : pas d'app par défaut, on prend la première capable.
             return if (r != null && r != "android") r
-            else pm.queryIntentActivities(intent, 0).firstOrNull()?.activityInfo?.packageName
+            else (pm.queryIntentActivities(intent, 0) as List<android.content.pm.ResolveInfo>?)
+                ?.firstOrNull()?.activityInfo?.packageName
         }
         val sms = runCatching { Telephony.Sms.getDefaultSmsPackage(context) }.getOrNull()
             ?: pkgFor(Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:")))
